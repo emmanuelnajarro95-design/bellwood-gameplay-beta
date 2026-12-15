@@ -2,13 +2,6 @@ name: Bellwood Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "BellwoodBetaUnity/Assets/**"
-      - "BellwoodBetaUnity/Packages/**"
-      - "BellwoodBetaUnity/ProjectSettings/**"
 
 permissions:
   contents: read
