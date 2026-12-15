@@ -64,6 +64,7 @@ public static class BuildBetaScene
         cc.stepOffset = 0.32f;
         cc.slopeLimit = 48f;
         HeroAnimationController anim = ProceduralHeroBuilder.Build(player.transform);
+        HeroAnimationAssetBuilder.Configure(player);
         ThirdPersonController mover = player.AddComponent<ThirdPersonController>();
         mover.SetAnimationReference(anim);
 
