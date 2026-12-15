@@ -6,8 +6,9 @@ on:
     branches:
       - main
     paths:
-      - "BellwoodBetaUnity/**"
-      - ".github/workflows/build-android.yml"
+      - "BellwoodBetaUnity/Assets/**"
+      - "BellwoodBetaUnity/Packages/**"
+      - "BellwoodBetaUnity/ProjectSettings/**"
 
 permissions:
   contents: read
@@ -56,7 +57,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: BellwoodBetaUnity
-          unityVersion: auto
+          unityVersion: 2022.3.62f1
           targetPlatform: Android
           androidExportType: androidPackage
           buildMethod: BellwoodAndroidBuild.Build
