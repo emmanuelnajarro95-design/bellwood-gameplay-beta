@@ -1,31 +1,28 @@
 # Bellwood Gameplay Beta — Unity Android
 
-Repositorio privado del prototipo **Bellwood**, creado como proyecto separado en Unity Cloud.
+Repositorio privado del prototipo **Bellwood**, creado como proyecto separado en Unity.
 
-## Proyecto Unity subido
+## Proyecto subido
 
-La carpeta [BellwoodBetaUnity](./BellwoodBetaUnity) contiene la estructura base del proyecto y los archivos fuente extraídos del ZIP de trabajo:
+La carpeta [BellwoodBetaUnity](./BellwoodBetaUnity) contiene la base del juego:
 
 - Unity Editor: **2022.3.62f1**.
-- Controlador de tercera persona con teclado y entrada táctil.
-- Cámara de seguimiento con control táctil.
-- Joystick en pantalla y botones de correr, saltar y Omnitrix.
-- Avatar humanoide provisional y animaciones procedurales.
+- Controlador de tercera persona y cámara de seguimiento.
+- Joystick táctil y botones para correr, saltar y Omnitrix.
+- Avatar provisional con animaciones procedurales.
 - Generador de una escena urbana de prueba.
-- Método de compilación de APK Android ARM64.
+- Configuración de compilación Android ARM64.
 
-## Estado real
+## Compilación remota
 
-- Los archivos fuente del paquete ya están versionados en este repositorio.
-- La escena se genera al abrir el proyecto por primera vez en Unity Editor.
-- El personaje es provisional; no hay un modelo final de Ben integrado.
-- Los edificios son bloques de prueba, no una recreación final de Bellwood.
-- No se ha ejecutado Unity Editor ni se ha verificado la compilación C# o Play Mode.
-- No se ha generado ni probado un APK.
-- No se ha configurado GitHub Actions ni conectado Unity Build Automation.
+La ruta prevista para generar el APK sin instalar Unity en el teléfono es **Unity Build Automation**. El procedimiento exacto, con la URL SSH del repositorio y los valores Android del proyecto, está en [CLOUD_BUILD.md](./CLOUD_BUILD.md).
 
-## Para continuar
+La conexión privada, la configuración del objetivo y una compilación real todavía no se han completado ni verificado. No se ha generado ni probado un APK.
 
-Abre Unity Hub/Unity Editor con la versión 2022.3.62f1 y selecciona la carpeta `BellwoodBetaUnity`. Revisa `BellwoodBetaUnity/TEST_STATUS.md` y `BellwoodBetaUnity/README.md` antes de configurar compilaciones.
+## Estado y límites
 
-No añadas contraseñas, tokens ni archivos de licencia al repositorio. Revisa los límites y posibles cargos de Unity DevOps antes de iniciar una compilación en la nube.
+- La escena se genera desde el script del Editor al inicializar el proyecto.
+- El personaje y los edificios son provisionales; no hay un modelo final de Ben ni una recreación final de Bellwood.
+- No se ha ejecutado Unity Editor, por lo que la compilación C# y Play Mode siguen sin verificar.
+- No añadas contraseñas, tokens ni archivos de licencia al repositorio.
+- Antes de lanzar una compilación remota, revisa la cuota gratuita y los posibles cargos de Unity DevOps desde el Dashboard.
