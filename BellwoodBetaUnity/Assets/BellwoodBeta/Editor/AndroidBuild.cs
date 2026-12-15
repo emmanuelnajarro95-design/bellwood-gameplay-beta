@@ -3,17 +3,14 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 public static class BellwoodAndroidBuild
 {
-    [MenuItem("Bellwood Beta/Build Android APK")]
-    public static void Build()
+    public static void ConfigureAndroidPlayer()
     {
-        BuildBetaScene.CreateOrRebuildScene();
-        EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
-
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.bellwood.gameplaybeta");
         PlayerSettings.productName = "Bellwood Gameplay Beta";
         PlayerSettings.companyName = "Bellwood Project";
@@ -21,6 +18,14 @@ public static class BellwoodAndroidBuild
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+    }
+
+    [MenuItem("Bellwood Beta/Build Android APK")]
+    public static void Build()
+    {
+        BuildBetaScene.CreateOrRebuildScene();
+        EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        ConfigureAndroidPlayer();
 
         string[] scenes = EditorBuildSettings.scenes
             .Where(scene => scene.enabled)
@@ -46,6 +51,20 @@ public static class BellwoodAndroidBuild
             throw new Exception("La compilación Android falló: " + report.summary.result);
 
         Debug.Log("APK generado: " + Path.GetFullPath(outputPath));
+    }
+}
+
+public sealed class BellwoodAndroidBuildPreprocessor : IPreprocessBuildWithReport
+{
+    public int callbackOrder => -1000;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        if (report.summary.platform != BuildTarget.Android)
+            return;
+
+        BuildBetaScene.CreateOrRebuildScene();
+        BellwoodAndroidBuild.ConfigureAndroidPlayer();
     }
 }
 #endif
