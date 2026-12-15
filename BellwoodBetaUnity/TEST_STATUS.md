@@ -1,21 +1,20 @@
-# Estado de pruebas
+# Estado de pruebas Unity
 
-- [x] Estructura base del proyecto Unity 2022.3.62f1 presente.
-- [x] Scripts originales y generador de escena presentes.
-- [x] Controles de teclado implementados en código.
-- [x] Entrada táctil inicial implementada: joystick, giro de cámara y botones correr/saltar/Omnitrix.
-- [x] Método de compilación Android APK presente.
-- [x] Workflow de GitHub Actions para Android presente en `.github/workflows/build-android.yml`.
-- [ ] Configurar los secretos de licencia requeridos para GameCI.
-- [ ] Ejecutar Unity Editor y comprobar compilación C#.
-- [ ] Ejecutar Play Mode y verificar que la escena se genera correctamente.
-- [ ] Ejecutar una compilación Android real.
-- [ ] Instalar y probar el APK en Redmi A5; medir FPS y ajustar calidad.
-- [ ] Integrar el modelo 3D de Ben elegido y sus animaciones.
-- [ ] Verificar la conexión de Unity Build Automation y realizar una compilación de prueba.
+- [x] Proyecto Unity 2022.3.62f1 y estructura de Assets.
+- [x] Controlador de tercera persona con CharacterController, gravedad y salto.
+- [x] Cámara de seguimiento con bloqueo de colisión.
+- [x] Controles táctiles: joystick, arrastre de cámara, correr, saltar y Omnitrix.
+- [x] Avatar procedural con jerarquía de pivotes.
+- [x] Generador de siete clips Legacy .anim: Idle, Walk, Run, Jump, Fall, Land y Omnitrix.
+- [x] Controlador que selecciona los clips según movimiento, salto, caída, aterrizaje y activación.
+- [x] Generador de escena urbana y método de compilación Android ARM64.
+- [x] Workflow de GitHub Actions para Unity Android.
+- [ ] Abrir con Unity Editor y validar compilación C#.
+- [ ] Ejecutar Play Mode y comprobar transiciones de animación.
+- [ ] Generar APK Android real.
+- [ ] Instalar y probar APK en Android.
+- [ ] Sustituir placeholder por un modelo humanoide final autorizado.
 
-## Resultado del primer intento de CI
+## Bloqueo conocido
 
-La ejecución de GitHub Actions se detuvo en el paso de comprobación de licencia. Faltaban los secretos `UNITY_LICENSE`, `UNITY_EMAIL` y `UNITY_PASSWORD`; el paso `game-ci/unity-builder` no llegó a ejecutarse. Esto no es todavía un error de compilación C# ni prueba que el proyecto compile.
-
-No se ha generado APK. No interpretar los elementos implementados en código como pruebas aprobadas.
+El último intento de GitHub Actions se detuvo en la comprobación de licencia: no están configurados UNITY_LICENSE, UNITY_EMAIL ni UNITY_PASSWORD. Unity Builder no llegó a ejecutarse. No significa que el código tenga errores de compilación; significa que la compilación Unity aún no ha sido validada y no existe un APK Unity probado.
