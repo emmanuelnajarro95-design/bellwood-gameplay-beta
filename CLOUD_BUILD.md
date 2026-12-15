@@ -1,47 +1,45 @@
 # Compilar Bellwood en la nube desde Android
 
-La vía pensada para este proyecto es **Unity Build Automation (UBA)**, que descarga el repositorio y compila en máquinas de Unity en la nube. No requiere instalar Unity Editor en el Redmi.
+La vía alternativa es **Unity Build Automation (UBA)**. Unity descarga el repositorio y compila en sus máquinas en la nube; no hace falta instalar Unity Editor en el Redmi.
 
-## Datos del proyecto ya comprobados
+## Datos verificados del proyecto
 
-- Repositorio: `emmanuelnajarro95-design/bellwood-gameplay-beta`
+- Repositorio público: `emmanuelnajarro95-design/bellwood-gameplay-beta`
 - Rama: `main`
 - Carpeta del proyecto Unity: `BellwoodBetaUnity`
-- Versión detectada en `ProjectSettings/ProjectVersion.txt`: `2022.3.62f1`
-- Plataforma deseada: Android
-- Salida deseada: APK (no AAB)
+- Versión declarada: `2022.3.62f1` en `ProjectSettings/ProjectVersion.txt`
+- Plataforma: Android
+- Salida requerida: APK, no AAB
 
-## Conectar el repositorio privado sin buscarlo en un selector
+## Repositorio
 
-En Unity Dashboard > Development > Build Automation > Source control:
+Como el repositorio es **público**, la documentación de Unity indica que Build Automation puede conectarse automáticamente y que se puede omitir la configuración de claves SSH. No hace falta crear una deploy key ni entregar un token de GitHub para leer este repositorio público.
 
-1. En el proveedor, elegir **Manual setup > Git**.
-2. En la URL del proveedor escribir:
-   `git@github.com:emmanuelnajarro95-design/bellwood-gameplay-beta.git`
-3. Unity Build Automation genera y muestra una clave SSH pública para el acceso al repositorio.
-4. En GitHub, abrir el repositorio > Settings > Deploy keys > Add deploy key. Pegar esa clave y dejar desactivado **Allow write access**. Para una compilación manual solo hace falta lectura.
-5. Volver a Unity Build Automation y guardar la conexión.
+En Unity Dashboard > Development > Build Automation, comprueba Source control y selecciona el repositorio público. Si ya aparece conectado, no cambies el método de acceso.
 
-Este método evita depender de que el repositorio aparezca en el selector de GitHub. No se comparte la contraseña de GitHub ni un token en el chat.
+## Configuración del objetivo Android
 
-## Configurar el objetivo Android
-
-Crear una configuración con estos valores:
+Usa estos valores:
 
 - Nombre: `Bellwood Android APK`
 - Rama: `main`
 - Project subfolder path: `BellwoodBetaUnity`
-- Unity version: activar detección automática (el repositorio declara `2022.3.62f1`)
+- Unity version: detección automática desde `ProjectVersion.txt` o versión explícita `2022.3.62f1`
 - Plataforma: Android
-- APK: dejar desactivada la opción de generar Android App Bundle (.aab)
-- Auto-build: desactivado inicialmente; lanzar las compilaciones manualmente.
+- Desactivar la opción de generar Android App Bundle (.aab), para solicitar APK
+- Auto-build: desactivado mientras se valida la primera compilación
 
-La escena de prueba se genera mediante el script `BuildBetaScene` al inicializar el Editor. El personaje y los edificios siguen siendo provisionales; este flujo no los convierte en modelos finales.
+El método de compilación `BellwoodAndroidBuild.Build` genera una escena de prueba y configura ARM64. El proyecto todavía no ha demostrado que compile correctamente dentro de Unity Editor.
 
-## Costes y límites
+## Cuota y costes
 
-Unity DevOps tiene una cuota gratuita compartida, pero Build Automation mide minutos de máquina y almacenamiento. Antes de lanzar una compilación hay que revisar **Manage organization > Usage allowance** y **Cost and usage**. No activar pago por uso ni añadir método de pago para este proyecto.
+Unity DevOps comparte una cuota gratuita entre sus servicios, pero Build Automation mide minutos de máquina, concurrencia y almacenamiento. Antes de iniciar una compilación, revisa en el Dashboard de la organización **Usage allowance** y **Cost and usage**. No actives pago por uso ni aceptes un cargo para este proyecto.
 
-## Estado
+## Estado comprobado
 
-Este documento describe la ruta y los valores preparados a partir de la estructura actual del repositorio. La conexión SSH, la configuración del objetivo y una compilación real todavía no se han completado ni verificado.
+- El workflow de GitHub Actions está presente en `.github/workflows/build-android.yml`.
+- Su última ejecución se detuvo antes de abrir Unity porque faltan los secretos de licencia requeridos por GameCI.
+- UBA es la alternativa que conviene verificar con la cuenta de Unity, pero no se ha confirmado aquí que la conexión de origen esté lista ni que exista un APK.
+- No se ha generado ni probado ningún APK.
+
+Fuentes oficiales: [Conectar control de versiones](https://docs.unity.com/en-us/build-automation/get-started-with-build-automation/connect-your-version-control-system), [Configurar una compilación](https://docs.unity.com/en-us/build-automation/basic-build-configuration/overview), [Cuota y uso](https://docs.unity.com/en-us/build-automation/pricing-and-usage).
