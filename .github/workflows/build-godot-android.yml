@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p BellwoodGodot/build
-          godot --headless --path BellwoodGodot --export-debug "Android" BellwoodGodot/build/BellwoodGameplayBeta.apk
+          godot --headless --path BellwoodGodot --export-debug "Android" build/BellwoodGameplayBeta.apk
           test -s BellwoodGodot/build/BellwoodGameplayBeta.apk
 
       - name: Upload APK
