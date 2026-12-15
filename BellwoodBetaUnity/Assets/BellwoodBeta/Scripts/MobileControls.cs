@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class MobileControls : MonoBehaviour
 {
     public static Vector2 MoveInput { get; private set; }
