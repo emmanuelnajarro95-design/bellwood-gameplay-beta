@@ -60,7 +60,13 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
       - name: Import and validate project
-        run: godot --headless --editor --path BellwoodGodot --import --quit
+        shell: bash
+        run: |
+          godot --headless --editor --path BellwoodGodot --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot reported script errors during project import."
+            exit 1
+          fi
 
       - name: Export Android APK
         shell: bash
