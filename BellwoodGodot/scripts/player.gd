@@ -11,6 +11,8 @@ var mobile_move := Vector2.ZERO
 var mobile_run := false
 var jump_requested := false
 var omni_requested := false
+var keyboard_jump := false
+var keyboard_omni := false
 var planar_velocity := Vector3.ZERO
 var running := false
 var was_grounded := false
@@ -25,6 +27,13 @@ var right_leg: Node3D
 var landing_pulse := 0.0
 var activation_pulse := 0.0
 var jump_pulse := 0.0
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE:
+			keyboard_jump = true
+		elif event.keycode == KEY_Q:
+			keyboard_omni = true
 
 func _ready() -> void:
 	floor_snap_length = 0.25
@@ -163,15 +172,17 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-ROTATION_SPEED * delta))
 	if is_on_floor() and velocity.y < 0.0:
 		velocity.y = -2.0
-	if is_on_floor() and (jump_requested or Input.is_physical_key_just_pressed(KEY_SPACE)):
+	if is_on_floor() and (jump_requested or keyboard_jump):
 		velocity.y = sqrt(JUMP_HEIGHT * -2.0 * GRAVITY)
 		jump_pulse = 1.0
 	jump_requested = false
+	keyboard_jump = false
 	velocity.y += GRAVITY * delta
 	move_and_slide()
-	if omni_requested or Input.is_physical_key_just_pressed(KEY_Q):
+	if omni_requested or keyboard_omni:
 		activation_pulse = 1.0
 	omni_requested = false
+	keyboard_omni = false
 	if not was_grounded and is_on_floor():
 		landing_pulse = 1.0
 	was_grounded = is_on_floor()
