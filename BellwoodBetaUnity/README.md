@@ -11,13 +11,10 @@ Proyecto base de Unity **2022.3.62f1** para una beta de jugabilidad 3D en tercer
 - Animaciones procedurales provisionales de reposo, caminar, correr, salto, caída, aterrizaje y activación.
 - Avatar humanoide provisional generado con geometría 3D y ropa verde/negra.
 - Generador de un bloque urbano de prueba con calles, aceras, edificios provisionales, farolas y árboles.
-- Método de compilación Android ARM64.
 
 ## Estado del personaje y del mundo
 
 El proyecto no contiene un modelo descargado ni oficial de Ben Tennyson. Usa un avatar provisional original. Los edificios también son volúmenes de prueba: no representan una recreación final ni fiel de Bellwood.
-
-Existe un candidato de referencia de Ben Tennyson de Alien Force, pero no se ha descargado ni integrado. Consulta `THIRD_PARTY_ASSETS.md` y `IMPORTAR_MODELO_BEN.md` antes de utilizar cualquier modelo externo.
 
 ## Escena
 
@@ -54,8 +51,10 @@ Se incluye `Assets/BellwoodBeta/Editor/AndroidBuild.cs`, que configura Android A
 
 `Builds/Android/BellwoodGameplayBeta.apk`
 
-No se incluye un workflow de GitHub Actions. Unity Build Automation tampoco está conectado ni configurado. Antes de usar un servicio de compilación en la nube, revisa acceso, cuota, licencias y posibles cargos. No subas credenciales ni archivos de licencia al repositorio.
+También existe un workflow de GitHub Actions en el repositorio principal: `.github/workflows/build-android.yml`. Su primera ejecución no llegó a Unity porque faltaban los tres secretos de licencia requeridos por GameCI (`UNITY_LICENSE`, `UNITY_EMAIL` y `UNITY_PASSWORD`). No hay APK generado todavía.
+
+La alternativa investigada es Unity Build Automation, que puede leer automáticamente este repositorio público. Antes de lanzar un build hay que comprobar la cuenta y la cuota gratuita de Unity.
 
 ## Estado de pruebas
 
-El ZIP de origen pasó la comprobación de integridad y `Packages/manifest.json` se pudo leer como JSON válido. Eso no demuestra que Unity compile el código. No se ha ejecutado Unity Editor en este entorno; por tanto, siguen pendientes la compilación C#, Play Mode, la compilación APK y las pruebas reales en Redmi A5. Consulta `TEST_STATUS.md` y `UPLOAD_AUDIT.md`.
+No se ha ejecutado Unity Editor en este entorno. Siguen pendientes la compilación C#, Play Mode, la compilación APK y las pruebas reales en Redmi A5. Consulta `TEST_STATUS.md`, `UPLOAD_AUDIT.md` y `../CLOUD_BUILD.md`.
