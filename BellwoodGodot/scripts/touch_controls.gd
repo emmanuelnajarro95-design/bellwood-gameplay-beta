@@ -40,8 +40,8 @@ func _input(event: InputEvent) -> void:
 			_end_touch(event.index)
 	elif event is InputEventScreenDrag:
 		if event.index == joystick_id:
-			var delta := (event.position - joystick_origin) / 68.0
-			joystick_value = Vector2(delta.x, -delta.y).limit_length(1.0)
+			var stick_delta: Vector2 = (event.position - joystick_origin) / 68.0
+			joystick_value = Vector2(stick_delta.x, -stick_delta.y).limit_length(1.0)
 			player.call("set_mobile_move", joystick_value)
 			queue_redraw()
 		elif event.index == camera_id:
