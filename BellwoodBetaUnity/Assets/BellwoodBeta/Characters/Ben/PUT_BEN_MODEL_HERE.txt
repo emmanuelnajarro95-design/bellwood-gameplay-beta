@@ -1,0 +1,6 @@
+Place the downloaded Ben Tennyson FBX and its textures in this folder.
+
+Suggested rigged candidate (Alien Force, not Omniverse):
+https://sketchfab.com/3d-models/ben-10-alien-force-ben-tennyson-2237083da3b4427284d1e1fa90aff3d6
+
+The Sketchfab page states that the model is fully rigged and includes an FBX plus 2K PNG textures under CC BY 4.0, but downloading requires a Sketchfab account. The file was not bundled because it was not downloaded or inspected. Credit the creator alnmathew if you use it.
