@@ -22,8 +22,8 @@ public class BetaHUD : MonoBehaviour
         GUI.Label(new Rect(32, 28, 320, 32), "GALVAN — REBUILD", titleStyle);
         if (Application.isMobilePlatform || Input.touchSupported)
         {
-            GUI.Label(new Rect(32, 68, 320, 22), "Joystick: mover     Zona derecha: cámara", bodyStyle);
-            GUI.Label(new Rect(32, 90, 320, 22), "Botones: correr, saltar y Omnitrix", bodyStyle);
+            GUI.Label(new Rect(32, 68, 320, 22), "Joystick: mover     Arrastra a la derecha: cámara", bodyStyle);
+            GUI.Label(new Rect(32, 90, 320, 22), "Botones: correr, saltar, golpe y Omnitrix", bodyStyle);
             GUI.Label(new Rect(32, 112, 320, 22), "Prototipo de reconstrucción — contenido provisional", bodyStyle);
         }
         else
