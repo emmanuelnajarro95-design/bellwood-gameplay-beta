@@ -11,16 +11,16 @@ public static class BellwoodAndroidBuild
 {
     public static void ConfigureAndroidPlayer()
     {
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.bellwood.gameplaybeta");
-        PlayerSettings.productName = "Bellwood Gameplay Beta";
-        PlayerSettings.companyName = "Bellwood Project";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.fanproject.galvanrebuild");
+        PlayerSettings.productName = "GALVAN Rebuild Prototype";
+        PlayerSettings.companyName = "Independent Fan Project";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
     }
 
-    [MenuItem("Bellwood Beta/Build Android APK")]
+    [MenuItem("GALVAN Rebuild/Build Android APK")]
     public static void Build()
     {
         BuildBetaScene.CreateOrRebuildScene();
@@ -36,7 +36,7 @@ public static class BellwoodAndroidBuild
             throw new Exception("No hay escenas habilitadas para compilar.");
 
         string projectRoot = Directory.GetParent(Application.dataPath).FullName;
-        string outputPath = Path.Combine(projectRoot, "Builds", "Android", "BellwoodGameplayBeta.apk");
+        string outputPath = Path.Combine(projectRoot, "Builds", "Android", "GalvanRebuild.apk");
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
