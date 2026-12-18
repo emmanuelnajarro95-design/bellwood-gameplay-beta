@@ -15,6 +15,7 @@ public class MobileControls : MonoBehaviour
     private const float ButtonRadius = 43f;
     private int joystickFingerId = -1;
     private int cameraFingerId = -1;
+    private int runFingerId = -1;
     private Vector2 joystickOrigin;
     private static GUIStyle controlStyle;
 
@@ -27,6 +28,7 @@ public class MobileControls : MonoBehaviour
     private void Update()
     {
         JumpPressed = false;
+        AttackPressed = false;
         OmnitrixPressed = false;
         MenuPressed = false;
         CameraDelta = Vector2.zero;
@@ -37,42 +39,23 @@ public class MobileControls : MonoBehaviour
             MoveInput = Vector2.zero;
             joystickFingerId = -1;
             cameraFingerId = -1;
+            runFingerId = -1;
             return;
         }
-
-        bool joystickFound = false;
-        bool cameraFound = false;
 
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch touch = Input.GetTouch(i);
             Vector2 point = touch.position;
+            bool ended = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled;
 
             if (touch.phase == TouchPhase.Began)
             {
-                if (Inside(point, MenuButton, 34f))
-                {
-                    MenuPressed = true;
-                    continue;
-                }
-
-                if (Inside(point, JumpButton, ButtonRadius))
-                {
-                    JumpPressed = true;
-                    continue;
-                }
-
-                if (Inside(point, AttackButton, ButtonRadius))\n                {\n                    AttackPressed = true;\n                    continue;\n                }\n\n                if (Inside(point, OmnitrixButton, ButtonRadius))
-                {
-                    OmnitrixPressed = true;
-                    continue;
-                }
-
-                if (Inside(point, RunButton, ButtonRadius))
-                {
-                    RunHeld = true;
-                    continue;
-                }
+                if (Inside(point, MenuButton, 34f)) { MenuPressed = true; continue; }
+                if (Inside(point, JumpButton, ButtonRadius)) { JumpPressed = true; continue; }
+                if (Inside(point, AttackButton, ButtonRadius)) { AttackPressed = true; continue; }
+                if (Inside(point, OmnitrixButton, ButtonRadius)) { OmnitrixPressed = true; continue; }
+                if (Inside(point, RunButton, ButtonRadius)) { runFingerId = touch.fingerId; RunHeld = true; continue; }
 
                 if (point.x < Screen.width * 0.46f && joystickFingerId == -1)
                 {
@@ -87,32 +70,22 @@ public class MobileControls : MonoBehaviour
 
             if (touch.fingerId == joystickFingerId)
             {
-                joystickFound = true;
                 MoveInput = Vector2.ClampMagnitude((point - joystickOrigin) / JoystickRadius, 1f);
-                if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
-                {
-                    joystickFingerId = -1;
-                    MoveInput = Vector2.zero;
-                }
+                if (ended) { joystickFingerId = -1; MoveInput = Vector2.zero; }
             }
 
             if (touch.fingerId == cameraFingerId)
             {
-                cameraFound = true;
-                if (touch.phase == TouchPhase.Moved)
-                    CameraDelta = touch.deltaPosition;
-                if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
-                    cameraFingerId = -1;
+                if (touch.phase == TouchPhase.Moved) CameraDelta = touch.deltaPosition;
+                if (ended) cameraFingerId = -1;
             }
 
-            if (Inside(point, RunButton, ButtonRadius) && touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled)
-                RunHeld = true;
+            if (touch.fingerId == runFingerId)
+            {
+                RunHeld = !ended;
+                if (ended) runFingerId = -1;
+            }
         }
-
-        if (!joystickFound && joystickFingerId == -1)
-            MoveInput = Vector2.zero;
-        if (!cameraFound && cameraFingerId == -1)
-            CameraDelta = Vector2.zero;
     }
 
     private void OnGUI()
@@ -125,7 +98,7 @@ public class MobileControls : MonoBehaviour
             controlStyle = new GUIStyle(GUI.skin.box)
             {
                 alignment = TextAnchor.MiddleCenter,
-                fontSize = 16,
+                fontSize = 15,
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = Color.white }
             };
@@ -133,12 +106,13 @@ public class MobileControls : MonoBehaviour
 
         Vector2 basePoint = joystickFingerId == -1 ? new Vector2(112f, 112f) : joystickOrigin;
         Vector2 knobPoint = basePoint + MoveInput * 42f;
-        DrawControl(basePoint, 66f, "", new Color(0.05f, 0.05f, 0.05f, 0.35f));
-        DrawControl(knobPoint, 28f, "", new Color(0.28f, 0.75f, 0.28f, 0.65f));
-        DrawControl(JumpButton, ButtonRadius, "SALTAR", new Color(0.10f, 0.48f, 0.18f, 0.78f));
-        DrawControl(RunButton, ButtonRadius, "CORRER", new Color(0.12f, 0.24f, 0.48f, 0.78f));\n        DrawControl(AttackButton, ButtonRadius, "GOLPE", new Color(0.62f, 0.25f, 0.08f, 0.84f));
-        DrawControl(OmnitrixButton, ButtonRadius, "OMNI", new Color(0.04f, 0.58f, 0.22f, 0.85f));
-        DrawControl(MenuButton, 32f, "MENU", new Color(0.08f, 0.18f, 0.22f, 0.82f));
+        DrawControl(basePoint, 66f, "", new Color(0.04f, 0.06f, 0.08f, 0.38f));
+        DrawControl(knobPoint, 28f, "", new Color(0.24f, 0.78f, 0.32f, 0.78f));
+        DrawControl(JumpButton, ButtonRadius, "SALTAR", new Color(0.08f, 0.48f, 0.20f, 0.86f));
+        DrawControl(RunButton, ButtonRadius, "CORRER", new Color(0.10f, 0.28f, 0.62f, 0.86f));
+        DrawControl(AttackButton, ButtonRadius, "GOLPE", new Color(0.66f, 0.25f, 0.08f, 0.88f));
+        DrawControl(OmnitrixButton, ButtonRadius, "OMNI", new Color(0.02f, 0.62f, 0.22f, 0.90f));
+        DrawControl(MenuButton, 32f, "MENU", new Color(0.08f, 0.18f, 0.22f, 0.86f));
     }
 
     private static void DrawControl(Vector2 center, float radius, string label, Color color)
