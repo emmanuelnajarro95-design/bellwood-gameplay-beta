@@ -8,6 +8,7 @@ public class MobileControls : MonoBehaviour
     public static bool RunHeld { get; private set; }
     public static bool JumpPressed { get; private set; }
     public static bool OmnitrixPressed { get; private set; }
+    public static bool MenuPressed { get; private set; }
 
     private const float JoystickRadius = 68f;
     private const float ButtonRadius = 43f;
@@ -19,11 +20,13 @@ public class MobileControls : MonoBehaviour
     private static Vector2 JumpButton => new Vector2(Screen.width - 105f, 150f);
     private static Vector2 RunButton => new Vector2(Screen.width - 205f, 92f);
     private static Vector2 OmnitrixButton => new Vector2(Screen.width - 105f, 255f);
+    private static Vector2 MenuButton => new Vector2(Screen.width - 86f, Screen.height - 42f);
 
     private void Update()
     {
         JumpPressed = false;
         OmnitrixPressed = false;
+        MenuPressed = false;
         CameraDelta = Vector2.zero;
         RunHeld = false;
 
@@ -45,6 +48,12 @@ public class MobileControls : MonoBehaviour
 
             if (touch.phase == TouchPhase.Began)
             {
+                if (Inside(point, MenuButton, 34f))
+                {
+                    MenuPressed = true;
+                    continue;
+                }
+
                 if (Inside(point, JumpButton, ButtonRadius))
                 {
                     JumpPressed = true;
@@ -106,7 +115,8 @@ public class MobileControls : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!Application.isMobilePlatform && !Input.touchSupported) return;
+        if ((!Application.isMobilePlatform && !Input.touchSupported) || MainMenuOverlay.IsMenuOpen)
+            return;
 
         if (controlStyle == null)
         {
@@ -126,6 +136,7 @@ public class MobileControls : MonoBehaviour
         DrawControl(JumpButton, ButtonRadius, "SALTAR", new Color(0.10f, 0.48f, 0.18f, 0.78f));
         DrawControl(RunButton, ButtonRadius, "CORRER", new Color(0.12f, 0.24f, 0.48f, 0.78f));
         DrawControl(OmnitrixButton, ButtonRadius, "OMNI", new Color(0.04f, 0.58f, 0.22f, 0.85f));
+        DrawControl(MenuButton, 32f, "MENU", new Color(0.08f, 0.18f, 0.22f, 0.82f));
     }
 
     private static void DrawControl(Vector2 center, float radius, string label, Color color)
