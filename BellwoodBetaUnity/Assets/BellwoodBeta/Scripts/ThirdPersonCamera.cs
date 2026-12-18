@@ -8,7 +8,7 @@ public class ThirdPersonCamera : MonoBehaviour
     [SerializeField] private float sensitivity = 2.2f;
     [SerializeField] private float minPitch = -25f;
     [SerializeField] private float maxPitch = 68f;
-    [SerializeField] private float followSharpness = 15f;
+    [SerializeField] private float followSharpness = 18f;\n    [SerializeField] private float mobileTouchSensitivity = 0.22f;
     [SerializeField] private LayerMask collisionMask = ~0;
 
     private float yaw;
