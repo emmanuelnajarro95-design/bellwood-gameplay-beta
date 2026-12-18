@@ -1,45 +1,38 @@
-# Compilar Bellwood en la nube desde Android
+# Compilación Android — GALVAN Rebuild
 
-La vía alternativa es **Unity Build Automation (UBA)**. Unity descarga el repositorio y compila en sus máquinas en la nube; no hace falta instalar Unity Editor en el Redmi.
+## Ruta configurada: GitHub Actions + GameCI
 
-## Datos verificados del proyecto
+El proyecto Unity está en `BellwoodBetaUnity/` y usa Unity **2022.3.62f1**. El workflow de la rama `galvan-unity-rebuild` es:
 
-- Repositorio público: `emmanuelnajarro95-design/bellwood-gameplay-beta`
-- Rama: `main`
-- Carpeta del proyecto Unity: `BellwoodBetaUnity`
-- Versión declarada: `2022.3.62f1` en `ProjectSettings/ProjectVersion.txt`
-- Plataforma: Android
-- Salida requerida: APK, no AAB
+`.github/workflows/build-android.yml`
 
-## Repositorio
+Genera un **APK ARM64**, no un Android App Bundle. El archivo esperado es:
 
-Como el repositorio es **público**, la documentación de Unity indica que Build Automation puede conectarse automáticamente y que se puede omitir la configuración de claves SSH. No hace falta crear una deploy key ni entregar un token de GitHub para leer este repositorio público.
+`BellwoodBetaUnity/Builds/Android/GalvanRebuild.apk`
 
-En Unity Dashboard > Development > Build Automation, comprueba Source control y selecciona el repositorio público. Si ya aparece conectado, no cambies el método de acceso.
+GitHub Actions lo publica como artefacto `GALVAN-Android-APK` durante 14 días.
 
-## Configuración del objetivo Android
+## Requisito que falta
 
-Usa estos valores:
+GameCI necesita una licencia Unity válida para ejecutar el Editor en el runner. Para una licencia Personal, su guía oficial pide guardar estos valores como secretos del repositorio:
 
-- Nombre: `Bellwood Android APK`
-- Rama: `main`
-- Project subfolder path: `BellwoodBetaUnity`
-- Unity version: detección automática desde `ProjectVersion.txt` o versión explícita `2022.3.62f1`
-- Plataforma: Android
-- Desactivar la opción de generar Android App Bundle (.aab), para solicitar APK
-- Auto-build: desactivado mientras se valida la primera compilación
+- `UNITY_LICENSE`: contenido del archivo de licencia `.ulf`.
+- `UNITY_EMAIL`: correo de la cuenta Unity.
+- `UNITY_PASSWORD`: contraseña de esa cuenta.
 
-El método de compilación `BellwoodAndroidBuild.Build` genera una escena de prueba y configura ARM64. El proyecto todavía no ha demostrado que compile correctamente dentro de Unity Editor.
+Añádelos únicamente desde GitHub **Settings → Secrets and variables → Actions**. Nunca los pegues en el chat ni los subas como archivos al repositorio. La guía oficial de GameCI describe la activación y los secretos: https://game.ci/docs/github/activation/
 
-## Cuota y costes
+Cuando los tres secretos estén guardados:
 
-Unity DevOps comparte una cuota gratuita entre sus servicios, pero Build Automation mide minutos de máquina, concurrencia y almacenamiento. Antes de iniciar una compilación, revisa en el Dashboard de la organización **Usage allowance** y **Cost and usage**. No actives pago por uso ni aceptes un cargo para este proyecto.
+1. Abre la pestaña **Actions** del repositorio.
+2. Elige **GALVAN Android APK**.
+3. Pulsa **Run workflow** y selecciona la rama `galvan-unity-rebuild`.
+4. Si el trabajo termina en verde, descarga `GALVAN-Android-APK` desde los artefactos de esa ejecución.
 
-## Estado comprobado
+## Alternativa: Unity Build Automation
 
-- El workflow de GitHub Actions está presente en `.github/workflows/build-android.yml`.
-- Su última ejecución se detuvo antes de abrir Unity porque faltan los secretos de licencia requeridos por GameCI.
-- UBA es la alternativa que conviene verificar con la cuenta de Unity, pero no se ha confirmado aquí que la conexión de origen esté lista ni que exista un APK.
-- No se ha generado ni probado ningún APK.
+Unity también permite conectar un repositorio GitHub a Unity Build Automation desde Unity Dashboard. Hay que configurar el origen y el objetivo Android desde la cuenta de Unity; esa conexión todavía no está configurada para este proyecto. Documentación oficial: https://docs.unity.com/en-us/build-automation/get-started-with-build-automation/connect-your-version-control-system
 
-Fuentes oficiales: [Conectar control de versiones](https://docs.unity.com/en-us/build-automation/get-started-with-build-automation/connect-your-version-control-system), [Configurar una compilación](https://docs.unity.com/en-us/build-automation/basic-build-configuration/overview), [Cuota y uso](https://docs.unity.com/en-us/build-automation/pricing-and-usage).
+## Estado honesto
+
+Los intentos previos del workflow Unity terminaron en el paso de comprobación de licencia, antes de ejecutar el Editor. El workflow nuevo está configurado, pero todavía no se ha ejecutado en la rama `galvan-unity-rebuild`. No existe un APK generado ni probado hasta que una ejecución completa termine correctamente.
