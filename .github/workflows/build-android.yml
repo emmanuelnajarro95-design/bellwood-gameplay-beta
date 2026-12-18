@@ -1,4 +1,4 @@
-name: Bellwood Android APK
+name: GALVAN Android APK
 
 on:
   workflow_dispatch:
@@ -8,13 +8,14 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Bellwood Android APK
+    name: Build GALVAN Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: galvan-unity-rebuild
           lfs: true
 
       - name: Check Unity license secrets
@@ -30,7 +31,7 @@ jobs:
           [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
           if (( ${#missing[@]} > 0 )); then
             echo "::error title=Unity license required::Missing GitHub Actions secrets: ${missing[*]}"
-            echo "Unity Personal licensing must be configured before a cloud build can run."
+            echo "Add the Unity license and account values as repository Actions secrets. Never commit them to the repository."
             exit 1
           fi
 
@@ -38,9 +39,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: BellwoodBetaUnity/Library
-          key: Library-Bellwood-Android-${{ hashFiles('BellwoodBetaUnity/Assets/**', 'BellwoodBetaUnity/Packages/**', 'BellwoodBetaUnity/ProjectSettings/**') }}
+          key: Library-GALVAN-Android-${{ hashFiles('BellwoodBetaUnity/Assets/**', 'BellwoodBetaUnity/Packages/**', 'BellwoodBetaUnity/ProjectSettings/**') }}
           restore-keys: |
-            Library-Bellwood-Android-
+            Library-GALVAN-Android-
 
       - name: Build Android APK
         uses: game-ci/unity-builder@v4
@@ -59,12 +60,12 @@ jobs:
       - name: Verify APK
         shell: bash
         run: |
-          test -s BellwoodBetaUnity/Builds/Android/BellwoodGameplayBeta.apk
+          test -s BellwoodBetaUnity/Builds/Android/GalvanRebuild.apk
 
-      - name: Upload Bellwood APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bellwood-Android-APK
-          path: BellwoodBetaUnity/Builds/Android/BellwoodGameplayBeta.apk
+          name: GALVAN-Android-APK
+          path: BellwoodBetaUnity/Builds/Android/GalvanRebuild.apk
           if-no-files-found: error
           retention-days: 14
