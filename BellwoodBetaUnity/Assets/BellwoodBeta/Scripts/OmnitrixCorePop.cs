@@ -236,6 +236,7 @@ public sealed class OmnitrixCorePop : MonoBehaviour
         mesh.normals = normals;
         mesh.uv = uv;
         mesh.triangles = triangles;
+        mesh.RecalculateBounds();
         GameObject ring = new GameObject(partName);
         ring.transform.SetParent(transform, false);
         ring.transform.localPosition = position;
