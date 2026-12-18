@@ -68,10 +68,10 @@ public static class ProceduralHeroBuilder
 
         Transform leftLeg = MakeGroup("LeftLegPivot", body, new Vector3(-0.16f, -0.43f, 0f));
         CreatePart("Left thigh", leftLeg, PrimitiveType.Capsule, new Vector3(0f, -0.22f, 0f), new Vector3(0.17f, 0.25f, 0.17f), pants);
-        CreatePart("Left knee", leftLeg, PrimitiveType.Sphere, new Vector3(0f, -0.46f, 0.015f), new Vector3(0.145f, 0.14f, 0.15f), pants);
-        CreatePart("Left lower leg", leftLeg, PrimitiveType.Capsule, new Vector3(0f, -0.68f, 0f), new Vector3(0.13f, 0.28f, 0.13f), pants);
-        CreatePart("Left trainer", leftLeg, PrimitiveType.Sphere, new Vector3(0f, -0.94f, 0.085f), new Vector3(0.15f, 0.105f, 0.235f), shoe);
-        CreatePart("Left sole", leftLeg, PrimitiveType.Capsule, new Vector3(0f, -0.99f, 0.085f), new Vector3(0.15f, 0.035f, 0.23f), sole);
+        CreatePart("Left knee", leftLeg, PrimitiveType.Sphere, new Vector3(0f, -0.28f, 0.015f), new Vector3(0.145f, 0.14f, 0.15f), pants);
+        CreatePart("Left lower leg", leftLeg, PrimitiveType.Capsule, new Vector3(0f, -0.42f, 0f), new Vector3(0.13f, 0.24f, 0.13f), pants);
+        CreatePart("Left trainer", leftLeg, PrimitiveType.Sphere, new Vector3(0f, -0.57f, 0.085f), new Vector3(0.15f, 0.105f, 0.235f), shoe);
+        CreatePart("Left sole", leftLeg, PrimitiveType.Capsule, new Vector3(0f, -0.62f, 0.085f), new Vector3(0.15f, 0.035f, 0.23f), sole);
 
         Transform rightLeg = MakeGroup("RightLegPivot", body, new Vector3(0.16f, -0.43f, 0f));
         CreatePart("Right thigh", rightLeg, PrimitiveType.Capsule, new Vector3(0f, -0.22f, 0f), new Vector3(0.17f, 0.25f, 0.17f), pants);
