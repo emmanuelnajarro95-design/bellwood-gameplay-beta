@@ -63,10 +63,15 @@ public static class BuildBetaScene
         cc.center = new Vector3(0f, 0.94f, 0f);
         cc.stepOffset = 0.32f;
         cc.slopeLimit = 48f;
+
         HeroAnimationController anim = ProceduralHeroBuilder.Build(player.transform);
         HeroAnimationAssetBuilder.Configure(player);
+
         ThirdPersonController mover = player.AddComponent<ThirdPersonController>();
         mover.SetAnimationReference(anim);
+
+        OmnitrixDial dial = player.AddComponent<OmnitrixDial>();
+        dial.Configure(player.transform.Find("BodyPivot"), anim);
 
         GameObject cameraGo = new GameObject("Main Camera");
         cameraGo.tag = "MainCamera";
@@ -100,7 +105,7 @@ public static class BuildBetaScene
         AssetDatabase.SaveAssets();
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         Selection.activeGameObject = player;
-        Debug.Log("Bellwood gameplay beta scene created. Press Play to test.");
+        Debug.Log("Bellwood gameplay beta scene created. Omnitrix dial is ready for alien prefabs.");
     }
 
     private static void CreateRoad(string name, Vector3 position, Vector3 scale, Material mat)
@@ -137,6 +142,7 @@ public static class BuildBetaScene
                 Object.DestroyImmediate(pane.GetComponent<Collider>());
             }
         }
+
         GameObject sign = GameObject.CreatePrimitive(PrimitiveType.Cube);
         sign.name = "Green sign band - placeholder";
         sign.transform.SetParent(building.transform, false);
@@ -145,7 +151,6 @@ public static class BuildBetaScene
         sign.GetComponent<Renderer>().sharedMaterial = accent;
         Object.DestroyImmediate(sign.GetComponent<Collider>());
     }
-
 
     private static void CreateRoadMarkings()
     {
