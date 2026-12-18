@@ -1,59 +1,37 @@
-# GALVAN Rebuild — Unity / Android
+# Plan de reconstrucción — GALVAN 0.19 (Unity)
 
 Rama de trabajo: `galvan-unity-rebuild`
 
-Este proyecto es una reconstrucción fan-made basada en referencias públicas y materiales que se puedan usar legalmente. No es un producto oficial ni contiene el código fuente original de GALVAN 0.19.
+La meta es reconstruir las mecánicas observables a partir de referencias y recursos utilizables legalmente. No hay código fuente ni proyecto original de GALVAN 0.19 en este repositorio; no se presenta como copia oficial.
 
-## Base técnica
+## Base implementada
 
-- Unity Editor: **2022.3.62f1**
-- Plataforma: Android, APK
-- Arquitectura: ARM64
-- Render pipeline actual: Built-in (todavía no se ha migrado a URP)
-- Proyecto Unity: `BellwoodBetaUnity/`
+- Unity 2022.3.62f1 para Android ARM64.
+- Control de tercera persona, cámara de seguimiento y controles táctiles.
+- Pantalla inicial, opciones básicas y pausa.
+- Escena urbana provisional generada por Editor.
+- Selector del Omnitrix preparado para cargar seis prefabs desde `Assets/Resources/AlienForms/`.
+- Workflow GitHub Actions para generar un APK mediante GameCI.
 
-## Primera base jugable
-
-- Controlador de tercera persona con CharacterController, gravedad y salto.
-- Cámara de seguimiento con colisión.
-- Joystick táctil, giro de cámara, correr y saltar.
-- Avatar humano provisional generado por código.
-- Escena urbana de bloque inicial, generada desde Editor.
-- Selector del Omnitrix preparado para cargar prefabs de alienígenas desde `Assets/Resources/AlienForms/`.
-
-## Lo que falta
-
-- Modelos definitivos de Ben y los alienígenas, con rigs y animaciones.
-- Mapa fiel de Bellwood y sus interiores.
-- Transformaciones completas, poderes y efectos.
-- NPCs, vehículos, misiones, progresión, audio y menús finales.
-- Pruebas de Unity Editor, Play Mode y Android físico.
-
-El selector del Omnitrix es un sistema de integración: hasta que se incorporen los prefabs de alienígenas, las ranuras informan que falta el modelo y no simulan una transformación final.
-
-## Preparar una compilación APK
-
-El workflow está en `.github/workflows/build-android.yml` y genera `GalvanRebuild.apk` como artefacto de GitHub Actions.
-
-1. En GitHub, abre **Settings → Secrets and variables → Actions**.
-2. Configura `UNITY_LICENSE`, `UNITY_EMAIL` y `UNITY_PASSWORD` siguiendo el procedimiento de GameCI para la licencia de Unity.
-3. Nunca pegues esos datos en el chat ni los guardes como archivos dentro del repositorio.
-4. Abre **Actions → GALVAN Android APK → Run workflow** y selecciona la rama `galvan-unity-rebuild`.
-5. Al terminar correctamente, descarga `GALVAN-Android-APK` desde Artifacts.
-
-Si esos secretos todavía no están configurados, la compilación se detendrá antes de iniciar Unity. No se afirma que exista un APK hasta que Actions termine correctamente.
-
-## Privacidad
-
-El repositorio de GitHub está configurado actualmente como **público**. No se deben subir contraseñas, licencias, tokens ni material del que no tengas permiso de distribución.
-
----
 ## Fases de desarrollo
 
-1. **Base jugable:** movimiento, cámara, controles táctiles, escena de pruebas y selector del Omnitrix.
-2. **Personajes:** Ben final, rigs, animaciones, transformación y reversión.
+1. **Base jugable:** completar pruebas de movimiento, cámara, menú, controles y pipeline de APK.
+2. **Personajes:** modelo final de Ben, rigs, animaciones y transformaciones con prefabs autorizados.
 3. **Mundo:** blockout de Bellwood, edificios, interiores, calles, navegación y puntos de interés.
-4. **Contenido:** alienígenas, poderes, NPCs, vehículos, misiones, coleccionables y audio.
+4. **Contenido:** aliens, habilidades, NPCs, vehículos, misiones, coleccionables, audio y efectos, cotejados con referencias.
 5. **Pulido Android:** optimización, calidad visual, rendimiento, memoria y pruebas en dispositivo.
 
-Las fases no se consideran terminadas hasta que el proyecto se abra y se pruebe en Unity.
+## Faltantes importantes
+
+- No hay todavía modelos definitivos de Ben ni alienígenas.
+- La escena urbana actual es una zona de prueba, no un mapa fiel.
+- El selector del Omnitrix no transforma hasta que se incorporen los prefabs.
+- No hay sistema final de poderes, NPCs, vehículos ni misiones.
+- Unity Editor y Play Mode no se han ejecutado desde este entorno.
+- No hay un APK generado ni probado.
+
+## Compilación
+
+El workflow está en `.github/workflows/build-android.yml`. Requiere los secretos privados de Unity en GitHub Actions: `UNITY_LICENSE`, `UNITY_EMAIL` y `UNITY_PASSWORD`. No se deben compartir por chat ni subir al repositorio.
+
+Consulta `CLOUD_BUILD.md` para lanzar la compilación y ver los requisitos.
