@@ -79,7 +79,8 @@ public static class RobotAssetBootstrap
 
     private static void DecodeIfMissing(string sourcePath, string assetPath)
     {
-        string fullAssetPath = Path.GetFullPath(assetPath);
+        string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+        string fullAssetPath = Path.GetFullPath(Path.Combine(projectRoot, assetPath));
         if (File.Exists(fullAssetPath)) return;
 
         if (!File.Exists(sourcePath))
@@ -139,7 +140,8 @@ public static class RobotAssetBootstrap
 
         AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(ModelPath)
             .OfType<AnimationClip>()
-            .Where(c => c != null && !c.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+            .Where(c => c != null && !c.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase)
+                && ContainsAny(c.name, "idle", "walk", "run", "jump", "fall", "wave", "cheer", "dance", "punch"))
             .ToArray();
 
         foreach (AnimationClip clip in clips)
@@ -148,8 +150,6 @@ public static class RobotAssetBootstrap
                 animation.AddClip(clip, clip.name);
 
             bool looping = ContainsAny(clip.name, "idle", "walk", "run", "fall", "wave", "cheer", "dance");
-            clip.wrapMode = looping ? WrapMode.Loop : WrapMode.Once;
-
             AnimationState state = animation[clip.name];
             if (state != null) state.wrapMode = looping ? WrapMode.Loop : WrapMode.Once;
         }
