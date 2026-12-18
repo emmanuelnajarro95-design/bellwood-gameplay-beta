@@ -21,16 +21,21 @@ public class ThirdPersonCamera : MonoBehaviour
         if (target != null) yaw = target.eulerAngles.y;
     }
 
+    public void SetCursorLocked(bool locked)
+    {
+        LockCursor(locked);
+    }
+
     private void Start()
     {
-        LockCursor(true);
+        LockCursor(!MainMenuOverlay.IsMenuOpen && !Application.isMobilePlatform);
     }
 
     private void LateUpdate()
     {
         if (target == null) return;
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !MainMenuOverlay.IsMenuOpen)
             LockCursor(!cursorLocked);
 
         if (Application.isMobilePlatform || Input.touchSupported)
