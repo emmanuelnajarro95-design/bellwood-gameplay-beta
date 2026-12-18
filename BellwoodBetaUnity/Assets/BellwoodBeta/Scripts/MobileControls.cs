@@ -7,6 +7,7 @@ public class MobileControls : MonoBehaviour
     public static Vector2 CameraDelta { get; private set; }
     public static bool RunHeld { get; private set; }
     public static bool JumpPressed { get; private set; }
+    public static bool AttackPressed { get; private set; }
     public static bool OmnitrixPressed { get; private set; }
     public static bool MenuPressed { get; private set; }
 
@@ -19,6 +20,7 @@ public class MobileControls : MonoBehaviour
 
     private static Vector2 JumpButton => new Vector2(Screen.width - 105f, 150f);
     private static Vector2 RunButton => new Vector2(Screen.width - 205f, 92f);
+    private static Vector2 AttackButton => new Vector2(Screen.width - 205f, 198f);
     private static Vector2 OmnitrixButton => new Vector2(Screen.width - 105f, 255f);
     private static Vector2 MenuButton => new Vector2(Screen.width - 86f, Screen.height - 42f);
 
@@ -60,7 +62,7 @@ public class MobileControls : MonoBehaviour
                     continue;
                 }
 
-                if (Inside(point, OmnitrixButton, ButtonRadius))
+                if (Inside(point, AttackButton, ButtonRadius))\n                {\n                    AttackPressed = true;\n                    continue;\n                }\n\n                if (Inside(point, OmnitrixButton, ButtonRadius))
                 {
                     OmnitrixPressed = true;
                     continue;
@@ -134,7 +136,7 @@ public class MobileControls : MonoBehaviour
         DrawControl(basePoint, 66f, "", new Color(0.05f, 0.05f, 0.05f, 0.35f));
         DrawControl(knobPoint, 28f, "", new Color(0.28f, 0.75f, 0.28f, 0.65f));
         DrawControl(JumpButton, ButtonRadius, "SALTAR", new Color(0.10f, 0.48f, 0.18f, 0.78f));
-        DrawControl(RunButton, ButtonRadius, "CORRER", new Color(0.12f, 0.24f, 0.48f, 0.78f));
+        DrawControl(RunButton, ButtonRadius, "CORRER", new Color(0.12f, 0.24f, 0.48f, 0.78f));\n        DrawControl(AttackButton, ButtonRadius, "GOLPE", new Color(0.62f, 0.25f, 0.08f, 0.84f));
         DrawControl(OmnitrixButton, ButtonRadius, "OMNI", new Color(0.04f, 0.58f, 0.22f, 0.85f));
         DrawControl(MenuButton, 32f, "MENU", new Color(0.08f, 0.18f, 0.22f, 0.82f));
     }
