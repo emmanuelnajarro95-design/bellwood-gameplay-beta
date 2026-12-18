@@ -50,7 +50,15 @@ public class HeroAnimationController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (legacyAnimation == null) return;
+        // The procedural fallback creates its Animation component after this component's Awake.
+        // Resolve it lazily so both the imported robot and the fallback character animate.
+        if (legacyAnimation == null)
+        {
+            legacyAnimation = GetComponent<Animation>();
+            if (legacyAnimation == null)
+                legacyAnimation = GetComponentInChildren<Animation>(true);
+            if (legacyAnimation == null) return;
+        }
 
         float dt = Time.deltaTime;
         landingTimer = Mathf.Max(0f, landingTimer - dt);
