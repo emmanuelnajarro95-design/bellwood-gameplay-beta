@@ -25,6 +25,7 @@ public class ThirdPersonController : MonoBehaviour
     {
         heroAnimation = animationController;
     }
+
     public bool IsGrounded => controller != null && controller.isGrounded;
     public bool IsRunning { get; private set; }
     public bool IsMoving => planarVelocity.sqrMagnitude > 0.05f;
@@ -41,14 +42,15 @@ public class ThirdPersonController : MonoBehaviour
     private void Update()
     {
         if (controller == null) return;
+
         HandleMovement();
-        HandleAbilities();
 
         if (heroAnimation != null)
             heroAnimation.SetMotion(planarVelocity.magnitude, IsRunning, IsGrounded, IsFalling, verticalVelocity.y);
 
         if (!wasGrounded && IsGrounded && heroAnimation != null)
             heroAnimation.PlayLanding();
+
         wasGrounded = IsGrounded;
     }
 
@@ -62,9 +64,8 @@ public class ThirdPersonController : MonoBehaviour
             h = mobileInput.x;
             v = mobileInput.y;
         }
-        Vector3 input = new Vector3(h, 0f, v);
-        input = Vector3.ClampMagnitude(input, 1f);
 
+        Vector3 input = Vector3.ClampMagnitude(new Vector3(h, 0f, v), 1f);
         Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
         forward.y = 0f;
@@ -72,8 +73,7 @@ public class ThirdPersonController : MonoBehaviour
         forward.Normalize();
         right.Normalize();
 
-        Vector3 desiredDirection = forward * input.z + right * input.x;
-        desiredDirection = Vector3.ClampMagnitude(desiredDirection, 1f);
+        Vector3 desiredDirection = Vector3.ClampMagnitude(forward * input.z + right * input.x, 1f);
         IsRunning = (Input.GetKey(KeyCode.LeftShift) || MobileControls.RunHeld) && desiredDirection.sqrMagnitude > 0.01f;
         float speed = IsRunning ? runSpeed : walkSpeed;
         planarVelocity = desiredDirection * speed;
@@ -94,14 +94,7 @@ public class ThirdPersonController : MonoBehaviour
         }
 
         verticalVelocity.y += gravity * Time.deltaTime;
-        Vector3 movement = planarVelocity + Vector3.up * verticalVelocity.y;
-        controller.Move(movement * Time.deltaTime);
-    }
-
-    private void HandleAbilities()
-    {
-        if ((Input.GetKeyDown(KeyCode.Q) || MobileControls.OmnitrixPressed) && heroAnimation != null)
-            heroAnimation.PlayOmnitrixActivation();
+        controller.Move((planarVelocity + Vector3.up * verticalVelocity.y) * Time.deltaTime);
     }
 
     public void SetCamera(Transform cameraRef)
