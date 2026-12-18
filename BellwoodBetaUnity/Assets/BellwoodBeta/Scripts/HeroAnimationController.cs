@@ -19,7 +19,7 @@ public class HeroAnimationController : MonoBehaviour
     private float verticalSpeed;
     private float landingTimer;
     private float jumpTimer;
-    private float activationTimer;
+    private float activationTimer;\n    private float punchTimer;
     private string currentClip;
 
     private void Awake()
@@ -37,17 +37,17 @@ public class HeroAnimationController : MonoBehaviour
 
     public void PlayLanding() => landingTimer = 0.32f;
     public void PlayJumpStart() => jumpTimer = 0.28f;
-    public void PlayOmnitrixActivation() => activationTimer = 0.78f;
+    public void PlayOmnitrixActivation() => activationTimer = 0.78f;\n    public void PlayPunch() => punchTimer = 0.42f;
 
     private void LateUpdate()
     {
         float dt = Time.deltaTime;
         landingTimer = Mathf.Max(0f, landingTimer - dt);
         jumpTimer = Mathf.Max(0f, jumpTimer - dt);
-        activationTimer = Mathf.Max(0f, activationTimer - dt);
+        activationTimer = Mathf.Max(0f, activationTimer - dt);\n        punchTimer = Mathf.Max(0f, punchTimer - dt);
 
         string desired;
-        if (activationTimer > 0f) desired = "Omnitrix";
+        if (activationTimer > 0f) desired = "Omnitrix";\n        else if (punchTimer > 0f) desired = "Punch";
         else if (landingTimer > 0f) desired = "Land";
         else if (!grounded && (jumpTimer > 0f || verticalSpeed > 0.15f)) desired = "Jump";
         else if (!grounded) desired = "Fall";
