@@ -45,6 +45,9 @@ public class ThirdPersonController : MonoBehaviour
 
         HandleMovement();
 
+        if ((Input.GetKeyDown(KeyCode.F) || MobileControls.AttackPressed) && heroAnimation != null)
+            heroAnimation.PlayPunch();
+
         if (heroAnimation != null)
             heroAnimation.SetMotion(planarVelocity.magnitude, IsRunning, IsGrounded, IsFalling, verticalVelocity.y);
 
