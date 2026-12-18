@@ -1,25 +1,28 @@
-# BELLWOOD — Gameplay Beta (Unity)
+# GALVAN Rebuild — Unity Android
 
-Proyecto nativo de Unity 2022.3.62f1 para una beta de jugabilidad 3D en tercera persona y Android.
+Proyecto Unity 2022.3.62f1 para una reconstrucción fan-made de jugabilidad 3D en Android.
 
-## Incluye
+## Incluye actualmente
 
-- Movimiento con CharacterController, gravedad, salto y giro según cámara.
-- Cámara de tercera persona con seguimiento y colisión.
-- Controles Android: joystick, cámara táctil, correr, saltar y activar el reloj.
-- Avatar original provisional con pivotes articulados.
-- Siete clips Legacy de Unity generados en Editor: Idle, Walk, Run, Jump, Fall, Land y Omnitrix.
-- Escena urbana de prueba con calles, edificios, aceras, árboles e iluminación.
-- Compilación Android ARM64 mediante el método BellwoodAndroidBuild.
+- Movimiento de tercera persona con CharacterController, salto y gravedad.
+- Cámara con seguimiento y comprobación de colisiones.
+- Controles táctiles de movimiento, cámara, correr, saltar y Omnitrix.
+- Avatar humano provisional con pivotes articulados.
+- Escena urbana inicial generada desde Editor.
+- Selector del Omnitrix con seis ranuras y carga de prefabs desde Resources.
 
-## Límites
+## Añadir modelos de alienígenas
 
-El avatar es un placeholder procedural; no es el modelo oficial de Ben 10 ni un FBX humanoide final. Los clips .anim se enlazan a los pivotes de ese placeholder y no se retargetean automáticamente a otro esqueleto. La escena y las animaciones se generan desde el Editor de Unity.
+Para que una forma pueda transformarse, crea un prefab del modelo con escala y orientación corregidas y colócalo en:
 
-## Versión
+`Assets/Resources/AlienForms/Form01.prefab`
 
-Unity 2022.3.62f1.
+Repite usando `Form02` hasta `Form06`. Conserva el CharacterController y el script de movimiento en el objeto raíz del jugador; el prefab del alienígena se instancia como visual hijo.
 
-## Compilación APK
+Los seis nombres son ranuras temporales, no una lista confirmada de los alienígenas de GALVAN 0.19. Los modelos, rigs, clips y materiales definitivos aún no están incluidos.
 
-El workflow de GitHub Actions usa GameCI y requiere una licencia Unity Personal/Pro válida configurada como secretos de GitHub. No se debe guardar una contraseña ni una licencia en el repositorio. El último intento de build de Unity no llegó al compilador porque faltaban esos secretos; no hay un APK Unity confirmado.
+## Build Android
+
+El workflow de GitHub Actions usa GameCI y requiere los secretos de licencia de Unity configurados de forma privada en GitHub. La salida configurada es `Builds/Android/GalvanRebuild.apk`.
+
+La compilación C#, Play Mode y el APK todavía deben validarse con una ejecución real de Unity.
