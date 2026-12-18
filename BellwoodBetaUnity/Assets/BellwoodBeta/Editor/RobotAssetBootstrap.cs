@@ -186,7 +186,6 @@ public static class RobotAssetBootstrap
         {
             animation.clip = idle;
             animation.playAutomatically = true;
-            animation.Play(idle.name);
         }
     }
 
