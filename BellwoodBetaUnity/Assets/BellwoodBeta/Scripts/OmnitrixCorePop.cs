@@ -116,14 +116,20 @@ public sealed class OmnitrixCorePop : MonoBehaviour
         var shape = pulseParticles.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.12f;
-        var renderer = pulseParticles.GetComponent<ParticleSystemRenderer>();
-        renderer.material = new Material(Shader.Find("Particles/Standard Unlit"));
+        var particleRenderer = pulseParticles.GetComponent<ParticleSystemRenderer>();
+        Shader particleShader = Shader.Find("Particles/Standard Unlit");
+        if (particleShader == null) particleShader = Shader.Find("Unlit/Color");
+        if (particleShader != null) particleRenderer.sharedMaterial = new Material(particleShader);
     }
 
     public void PlayActivation()
     {
         activationTimer = 0f;
-        if (pulseParticles != null) pulseParticles.Emit(18);
+        if (pulseParticles != null)
+        {
+            pulseParticles.Play(true);
+            pulseParticles.Emit(18);
+        }
     }
 
     private void Update()
@@ -250,8 +256,8 @@ public sealed class OmnitrixCorePop : MonoBehaviour
     {
         Collider collider = go.GetComponent<Collider>();
         if (collider == null) return;
-        if (Application.isPlaying) Destroy(collider);
-        else DestroyImmediate(collider);
+        if (Application.isPlaying) UnityEngine.Object.Destroy(collider);
+        else UnityEngine.Object.DestroyImmediate(collider);
     }
 
     private static Material MakeMaterial(string name, Color color, bool emission)
