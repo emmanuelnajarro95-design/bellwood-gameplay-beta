@@ -42,10 +42,10 @@ Shader "GALVAN/TechGround"
             {
                 float2 cell = abs(frac(i.worldPos.xz * _GridScale) - 0.5);
                 float edge = min(cell.x, cell.y);
-                float line = 1.0 - smoothstep(0.48 - _LineWidth, 0.5, edge);
+                float line = smoothstep(0.48 - _LineWidth, 0.5, edge);
                 float2 majorCell = abs(frac(i.worldPos.xz * (_GridScale / 4.0)) - 0.5);
                 float majorEdge = min(majorCell.x, majorCell.y);
-                float majorLine = 1.0 - smoothstep(0.485, 0.5, majorEdge);
+                float majorLine = smoothstep(0.485, 0.5, majorEdge);
                 fixed3 base = _BaseColor.rgb;
                 fixed3 glow = _LineColor.rgb * (line * 0.32 + majorLine * 0.28);
                 return fixed4(base + glow, 1);
