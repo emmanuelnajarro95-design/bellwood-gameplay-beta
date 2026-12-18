@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Animation))]
 public class HeroAnimationController : MonoBehaviour
 {
     public Transform body;
@@ -23,9 +22,17 @@ public class HeroAnimationController : MonoBehaviour
     private float punchTimer;
     private string currentClip;
 
+    public void Configure(Animation animationToDrive)
+    {
+        legacyAnimation = animationToDrive;
+    }
+
     private void Awake()
     {
-        legacyAnimation = GetComponent<Animation>();
+        if (legacyAnimation == null)
+            legacyAnimation = GetComponent<Animation>();
+        if (legacyAnimation == null)
+            legacyAnimation = GetComponentInChildren<Animation>(true);
     }
 
     public void SetMotion(float moveSpeed, bool isRunning, bool isGrounded, bool isFalling, float ySpeed)
@@ -43,6 +50,8 @@ public class HeroAnimationController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (legacyAnimation == null) return;
+
         float dt = Time.deltaTime;
         landingTimer = Mathf.Max(0f, landingTimer - dt);
         jumpTimer = Mathf.Max(0f, jumpTimer - dt);
@@ -59,10 +68,43 @@ public class HeroAnimationController : MonoBehaviour
         else if (speed > 0.1f) desired = "Walk";
         else desired = "Idle";
 
-        if (legacyAnimation != null && desired != currentClip && legacyAnimation.GetClip(desired) != null)
+        if (desired == currentClip) return;
+
+        string clipName = ResolveClipName(desired);
+        if (string.IsNullOrEmpty(clipName)) return;
+
+        currentClip = desired;
+        float fade = desired == "Land" || desired == "Omnitrix" || desired == "Punch" ? 0.08f : 0.16f;
+        legacyAnimation.CrossFade(clipName, fade, PlayMode.StopSameLayer);
+    }
+
+    private string ResolveClipName(string desired)
+    {
+        string[] aliases;
+        switch (desired)
         {
-            currentClip = desired;
-            legacyAnimation.CrossFade(desired, desired == "Land" || desired == "Omnitrix" || desired == "Punch" ? 0.08f : 0.16f, PlayMode.StopSameLayer);
+            case "Idle": aliases = new[] { "idle" }; break;
+            case "Walk": aliases = new[] { "walk" }; break;
+            case "Run": aliases = new[] { "run", "sprint" }; break;
+            case "Jump": aliases = new[] { "jump" }; break;
+            case "Fall": aliases = new[] { "fall" }; break;
+            case "Land": aliases = new[] { "land", "idle" }; break;
+            case "Punch": aliases = new[] { "punch" }; break;
+            case "Omnitrix": aliases = new[] { "omnitrix", "wave" }; break;
+            default: aliases = new[] { desired.ToLowerInvariant() }; break;
         }
+
+        foreach (AnimationState state in legacyAnimation)
+        {
+            if (state == null) continue;
+            string stateName = state.name.ToLowerInvariant();
+            foreach (string alias in aliases)
+            {
+                if (stateName.Contains(alias))
+                    return state.name;
+            }
+        }
+
+        return null;
     }
 }
