@@ -60,6 +60,12 @@ public static class HeroAnimationAssetBuilder
             Track("BodyPivot/LeftArmPivot/LeftForearm", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.22f, -48f), Key(0.58f, -48f), Key(0.78f, 0f)),
             Track("BodyPivot/Head", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.3f, 12f), Key(0.58f, 12f), Key(0.78f, 0f))));
 
+        Add(animation, Create("Punch", false,
+            Track("BodyPivot/RightArmPivot", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, -82f), Key(0.22f, -24f), Key(0.42f, 0f)),
+            Track("BodyPivot/RightForearm", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, -22f), Key(0.22f, -8f), Key(0.42f, 0f)),
+            Track("BodyPivot", "localEulerAnglesRaw.y", Key(0f, 0f), Key(0.10f, -9f), Key(0.22f, 5f), Key(0.42f, 0f)),
+            Track("BodyPivot/LeftArmPivot", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, 12f), Key(0.22f, 0f), Key(0.42f, 0f))));
+
         animation.clip = animation.GetClip("Idle");
         animation.Play("Idle");
         EditorUtility.SetDirty(hero);
