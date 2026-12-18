@@ -41,6 +41,8 @@ public static class RobotAssetBootstrap
             DecodeIfMissing(Path.Combine(sourceRoot, "blocky_palette_emissive.png.base64"), EmissivePath);
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigurePaletteImport(PalettePath);
+            ConfigurePaletteImport(EmissivePath);
 
             ModelImporter importer = AssetImporter.GetAtPath(ModelPath) as ModelImporter;
             if (importer != null)
@@ -75,6 +77,31 @@ public static class RobotAssetBootstrap
         {
             importing = false;
         }
+    }
+
+
+    private static void ConfigurePaletteImport(string path)
+    {
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null) return;
+
+        bool changed = false;
+        if (importer.filterMode != FilterMode.Point)
+        {
+            importer.filterMode = FilterMode.Point;
+            changed = true;
+        }
+        if (importer.mipmapEnabled)
+        {
+            importer.mipmapEnabled = false;
+            changed = true;
+        }
+        if (importer.textureCompression != TextureImporterCompression.Uncompressed)
+        {
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            changed = true;
+        }
+        if (changed) importer.SaveAndReimport();
     }
 
     private static void DecodeIfMissing(string sourcePath, string assetPath)
