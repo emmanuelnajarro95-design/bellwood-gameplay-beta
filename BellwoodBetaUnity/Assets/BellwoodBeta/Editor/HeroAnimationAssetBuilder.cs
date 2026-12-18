@@ -62,7 +62,7 @@ public static class HeroAnimationAssetBuilder
 
         Add(animation, Create("Punch", false,
             Track("BodyPivot/RightArmPivot", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, -82f), Key(0.22f, -24f), Key(0.42f, 0f)),
-            Track("BodyPivot/RightForearm", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, -22f), Key(0.22f, -8f), Key(0.42f, 0f)),
+            Track("BodyPivot/RightArmPivot/RightForearm", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, -22f), Key(0.22f, -8f), Key(0.42f, 0f)),
             Track("BodyPivot", "localEulerAnglesRaw.y", Key(0f, 0f), Key(0.10f, -9f), Key(0.22f, 5f), Key(0.42f, 0f)),
             Track("BodyPivot/LeftArmPivot", "localEulerAnglesRaw.x", Key(0f, 0f), Key(0.10f, 12f), Key(0.22f, 0f), Key(0.42f, 0f))));
 
