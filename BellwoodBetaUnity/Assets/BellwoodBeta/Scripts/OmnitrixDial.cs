@@ -34,6 +34,7 @@ public sealed class OmnitrixDial : MonoBehaviour
     };
 
     private bool dialOpen;
+    private OmnitrixCorePop coreVisual;
     private GameObject activeAlien;
     private int selectedIndex = -1;
     private string statusMessage = "Selecciona una forma.";
@@ -51,6 +52,11 @@ public sealed class OmnitrixDial : MonoBehaviour
         humanAnimation = animationController;
     }
 
+    private void Awake()
+    {
+        coreVisual = GetComponentInChildren<OmnitrixCorePop>(true);
+    }
+
     private void Update()
     {
         bool activated = Input.GetKeyDown(KeyCode.Q) || MobileControls.OmnitrixPressed;
@@ -63,6 +69,10 @@ public sealed class OmnitrixDial : MonoBehaviour
 
             if (humanAnimation != null)
                 humanAnimation.PlayOmnitrixActivation();
+            if (coreVisual == null)
+                coreVisual = GetComponentInChildren<OmnitrixCorePop>(true);
+            if (coreVisual != null)
+                coreVisual.PlayActivation();
         }
 
         if (!dialOpen)
@@ -87,6 +97,7 @@ public sealed class OmnitrixDial : MonoBehaviour
 
         AlienSlot slot = slots[index];
         selectedIndex = index;
+        if (coreVisual != null) coreVisual.PlayActivation();
 
         string resourcePath = string.IsNullOrEmpty(resourcesFolder)
             ? slot.resourceKey
