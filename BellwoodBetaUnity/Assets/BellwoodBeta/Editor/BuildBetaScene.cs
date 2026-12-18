@@ -97,6 +97,7 @@ public static class BuildBetaScene
 
         GameObject ui = new GameObject("Gameplay HUD");
         ui.AddComponent<BetaHUD>();
+        ui.AddComponent<MainMenuOverlay>();
 
         GameObject mobileControls = new GameObject("Mobile Controls");
         mobileControls.AddComponent<MobileControls>();
