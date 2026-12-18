@@ -18,7 +18,6 @@ public sealed class MainMenuOverlay : MonoBehaviour
     private void Awake()
     {
         OpenMenu();
-        Time.timeScale = 0f;
     }
 
     private void Update()
@@ -38,6 +37,10 @@ public sealed class MainMenuOverlay : MonoBehaviour
         IsMenuOpen = true;
         optionsOpen = false;
         Time.timeScale = 0f;
+
+        ThirdPersonCamera gameCamera = FindObjectOfType<ThirdPersonCamera>();
+        if (gameCamera != null)
+            gameCamera.SetCursorLocked(false);
     }
 
     private void StartGame()
@@ -46,6 +49,10 @@ public sealed class MainMenuOverlay : MonoBehaviour
         IsMenuOpen = false;
         optionsOpen = false;
         Time.timeScale = 1f;
+
+        ThirdPersonCamera gameCamera = FindObjectOfType<ThirdPersonCamera>();
+        if (gameCamera != null)
+            gameCamera.SetCursorLocked(!Application.isMobilePlatform);
     }
 
     private void OnGUI()
@@ -89,12 +96,13 @@ public sealed class MainMenuOverlay : MonoBehaviour
 
             float buttonWidth = (panelWidth - 88f) / 3f;
             string[] qualityNames = { "BAJA", "MEDIA", "ALTA" };
+            int availableLevels = Mathf.Max(1, QualitySettings.names.Length);
             for (int i = 0; i < qualityNames.Length; i++)
             {
                 Rect qualityRect = new Rect(panel.x + 34f + i * (buttonWidth + 10f), panel.y + 166f, buttonWidth, 54f);
                 GUI.backgroundColor = new Color(0.12f, 0.48f, 0.25f, 1f);
                 if (GUI.Button(qualityRect, qualityNames[i], buttonStyle))
-                    QualitySettings.SetQualityLevel(i, true);
+                    QualitySettings.SetQualityLevel(Mathf.Clamp(i, 0, availableLevels - 1), true);
             }
 
             GUI.Label(new Rect(panel.x + 34f, panel.y + 232f, panelWidth - 68f, 52f),
