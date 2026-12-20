@@ -6,8 +6,8 @@ public static class Bootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
     {
-        if (GameObject.Find("Ben10Game") != null) return;
-        GameObject g = new GameObject("Ben10Game");
+        if (GameObject.Find("HomelanderGame") != null) return;
+        GameObject g = new GameObject("HomelanderGame");
         g.AddComponent<GameRoot>();
     }
 }

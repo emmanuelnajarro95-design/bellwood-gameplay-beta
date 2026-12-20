@@ -7,11 +7,11 @@ public class ThirdPersonCamera : MonoBehaviour
 {
     public Transform target;
     public PlayerController player;
-    public float distance = 3.5f;
-    public float height = 1.5f;
+    public float distance = 4.3f;
+    public float height = 1.6f;
     public float shoulder = 0.38f;
-    public float baseFov = 58f;
-    public float runFovKick = 8f;
+    public float baseFov = 60f;
+    public float runFovKick = 9f;
 
     public float Yaw;
     float pitch = 14f;
@@ -73,7 +73,7 @@ public class ThirdPersonCamera : MonoBehaviour
         transform.position = pos;
         transform.rotation = rot;
 
-        float kick = player != null ? Mathf.Clamp01((player.HSpeed - 2.5f) / 2f) * runFovKick : 0f;
+        float kick = player != null ? Mathf.Clamp01((player.HSpeed - 4f) / 4f) * runFovKick : 0f;
         fov = Mathf.Lerp(fov, baseFov + kick, 1f - Mathf.Exp(-4f * dt));
         cam.fieldOfView = fov;
     }
