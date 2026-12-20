@@ -102,7 +102,7 @@ public class PlayerController : MonoBehaviour
         // ---------- salto ----------
         if (Grounded) coyoteT = coyoteTime; else coyoteT -= dt;
         if (inp.JumpPressed) jumpBufT = jumpBuffer; else jumpBufT -= dt;
-        if (Grounded && vy < 0f) vy = -2f;
+        if (Grounded && vy < 0f) vy = -4f;
 
         if (jumpBufT > 0f && coyoteT > 0f && !Attacking)
         {
@@ -159,6 +159,7 @@ public class PlayerController : MonoBehaviour
         CollisionFlags fl = cc.Move(vel * dt);
         bool wasGrounded = Grounded;
         Grounded = (fl & CollisionFlags.Below) != 0;
+        if (!Grounded && vy <= 0.5f && ProbeGround()) Grounded = true;   // el CharacterController a veces parpadea; esto lo estabiliza
         if ((fl & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
 
         if (Grounded && !wasGrounded)
@@ -184,6 +185,14 @@ public class PlayerController : MonoBehaviour
         }
 
         if (transform.position.y < -15f) Respawn();
+    }
+
+    /// Mira unos centimetros debajo de los pies para saber si hay suelo.
+    bool ProbeGround()
+    {
+        RaycastHit h;
+        Vector3 o = transform.position + Vector3.up * 0.35f;
+        return Physics.SphereCast(o, 0.22f, Vector3.down, out h, 0.43f, ~(1 << 2), QueryTriggerInteraction.Ignore);
     }
 
     void StartAttack()

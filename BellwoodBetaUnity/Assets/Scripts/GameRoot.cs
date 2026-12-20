@@ -93,23 +93,15 @@ public class GameRoot : MonoBehaviour
         model.transform.localScale = Vector3.one;
         StyleModel(model);
 
-        Animator mecanim = model.GetComponent<Animator>();
-        if (mecanim != null) Destroy(mecanim);   // usamos animacion "legacy"
-        Animation a = model.GetComponent<Animation>();
-        if (a == null) a = model.GetComponentInChildren<Animation>();
-        if (a == null)
-        {
-            Debug.LogWarning("[Homelander] El modelo no trae el componente Animation. Selecciona Homelander.glb > Animation Type: Legacy > Apply.");
-            a = model.AddComponent<Animation>();
-        }
-        AnimationClip[] clips = Resources.LoadAll<AnimationClip>("Homelander");
+        // el .glb ya no trae animaciones; por si el importador pone componentes de animacion, se quitan
+        foreach (Animator an in model.GetComponentsInChildren<Animator>(true)) Destroy(an);
+        foreach (Animation an in model.GetComponentsInChildren<Animation>(true)) Destroy(an);
+
         animator = hero.AddComponent<HomelanderAnimator>();
         animator.player = player;
-        animator.Init(a, clips);
-        if (!animator.Ready)
-        {
-            error = "Homelander cargo, pero no se encontraron sus animaciones.\n\nSelecciona Assets/Resources/Homelander.glb, en el Inspector elige\nAnimation > Legacy y pulsa Apply. Luego Play otra vez.";
-        }
+        string problem = animator.Init(model);
+        if (problem != null)
+            error = "Homelander cargo, pero no se pudo preparar su animacion:\n" + problem + "\n\nProba: Assets > Reimport All y Play otra vez.";
     }
 
     // ------------------------------------------------------------ escena
@@ -349,6 +341,7 @@ public class GameRoot : MonoBehaviour
 
         // contador de golpes (arriba al centro)
         Label(new Rect(0f, 3f * u, Screen.width, 6f * u), "GOLPES: " + totalHits, hud);
+        DebugLine(u);
         if (combo > 1)
             Label(new Rect(0f, 9f * u, Screen.width, 6f * u), "COMBO x" + combo, hud);
 
@@ -381,9 +374,29 @@ public class GameRoot : MonoBehaviour
         InputHub inp = InputHub.I;
         if (inp != null && !inp.UsingTouch)
         {
-            Label(new Rect(0f, Screen.height - 5f * u, Screen.width, 4f * u),
+            Label(new Rect(0f, Screen.height - 8.5f * u, Screen.width, 4f * u),
                 "WASD mover  ·  Shift correr  ·  Espacio saltar  ·  F o J golpear  ·  clic derecho = camara", hudSmall);
         }
+    }
+
+    /// Linea chiquita abajo a la izquierda con datos utiles para saber que esta pasando.
+    void DebugLine(float u)
+    {
+        InputHub inp = InputHub.I;
+        string t = "v2";
+        if (inp != null)
+            t += " | entrada " + inp.InputPath + " | dedos " + inp.TouchCount
+               + " | mover " + inp.Move.x.ToString("0.0") + "," + inp.Move.y.ToString("0.0");
+        if (player != null)
+            t += " | suelo " + (player.Grounded ? "si" : "no") + " | vel " + player.HSpeed.ToString("0.0");
+        if (animator != null)
+            t += " | anim " + animator.Current + " | " + animator.Status;
+        hudSmall.alignment = TextAnchor.MiddleLeft;
+        hudSmall.fontSize = Mathf.RoundToInt(1.6f * u);
+        hudSmall.normal.textColor = new Color(1f, 1f, 1f, 0.7f);
+        GUI.Label(new Rect(1.5f * u, Screen.height - 3.2f * u, Screen.width, 2.6f * u), t, hudSmall);
+        hudSmall.alignment = TextAnchor.MiddleCenter;
+        hudSmall.normal.textColor = Color.white;
     }
 
     static void Label(Rect r, string text, GUIStyle st)

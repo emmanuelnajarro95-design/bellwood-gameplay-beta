@@ -41,6 +41,8 @@ public class ThirdPersonCamera : MonoBehaviour
         float dt = Time.deltaTime;
         InputHub inp = InputHub.I;
 
+        if (float.IsNaN(Yaw) || float.IsInfinity(Yaw)) Yaw = 0f;
+        if (float.IsNaN(pitch) || float.IsInfinity(pitch)) pitch = 14f;
         if (inp != null)
         {
             Yaw += inp.LookDelta.x;

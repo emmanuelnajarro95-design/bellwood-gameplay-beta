@@ -17,6 +17,11 @@ public class InputHub : MonoBehaviour
     public Vector2 LookDelta;     // grados este frame (x = yaw, y = arriba)
     public bool JumpPressed, JumpHeld, AttackPressed;
     public bool UsingTouch;       // se ha tocado la pantalla alguna vez
+    public int TouchCount;        // dedos (o clic) activos este frame, para el texto de depuracion
+    public string InputPath = "?";
+
+    const float MAX_LOOK_STEP = 5f;       // grados maximos que puede girar la camara en un frame
+    const float MAX_FINGER_JUMP = 0.25f;  // un salto de dedo mayor a esto (fraccion de pantalla) se ignora como glitch
 
     struct TP { public int id; public Vector2 pos; public int phase; }   // 0 empieza, 1 sigue, 2 termina
 
@@ -47,6 +52,13 @@ public class InputHub : MonoBehaviour
     void Awake()
     {
         I = this;
+#if ENABLE_LEGACY_INPUT_MANAGER
+        InputPath = "viejo";
+#elif ENABLE_INPUT_SYSTEM
+        InputPath = "nuevo";
+#else
+        InputPath = "ninguna";
+#endif
 #if ENABLE_LEGACY_INPUT_MANAGER
         Input.simulateMouseWithTouches = false;
         Input.multiTouchEnabled = true;
@@ -82,6 +94,7 @@ public class InputHub : MonoBehaviour
         LookDelta = Vector2.zero;
 
         GatherTouches();
+        TouchCount = tps.Count;
         ReadKeys();
 
         float u = U;
@@ -116,8 +129,11 @@ public class InputHub : MonoBehaviour
                     if (f.role == ROLE_STICK) stickPos = tp.pos;
                     else if (f.role == ROLE_LOOK)
                     {
-                        LookDelta += (tp.pos - f.last) / u * 0.9f;
+                        Vector2 step = tp.pos - f.last;
                         f.last = tp.pos;
+                        // ignora saltos raros del dedo (glitches del sensor) y movimientos de 1 pixel
+                        if (step.magnitude < MAX_FINGER_JUMP * Screen.height && step.magnitude > 0.5f)
+                            LookDelta += step / u * 0.9f;
                     }
                 }
                 else
@@ -154,6 +170,10 @@ public class InputHub : MonoBehaviour
         if (kJumpDown) JumpPressed = true;
         if (kAttackDown) AttackPressed = true;
         LookDelta += kLook;
+
+        // seguro anti-locura: la camara nunca gira mas de MAX_LOOK_STEP grados en un solo frame
+        if (float.IsNaN(LookDelta.x) || float.IsNaN(LookDelta.y)) LookDelta = Vector2.zero;
+        LookDelta = Vector2.ClampMagnitude(LookDelta, MAX_LOOK_STEP);
     }
 
     // ---------------------------------------------------------------- entrada: Input Manager viejo

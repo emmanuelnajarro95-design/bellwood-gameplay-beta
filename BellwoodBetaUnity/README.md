@@ -1,4 +1,4 @@
-# Homelander – Beta 1 (Unity)
+# Homelander – Beta 2 (Unity)
 
 Un plano vacío, Homelander y 6 muñecos de práctica con física. Solo hay: **moverse, saltar y golpear**.
 
@@ -32,15 +32,22 @@ Si algo sale mal: **Assets → Reimport All** y Play otra vez.
 - **Modelo**: Homelander (el que mandaste), reescalado a 1.85 m. Está en `Assets/Resources/Homelander.glb`.
 - **Animaciones**: *Universal Animation Library* 1 y 2 (Quaternius, licencia CC0), pasadas al esqueleto de Homelander.
   Clips: Idle, Walk, Jog, Sprint, Jump Start / Loop / Land, Punch Jab, Punch Cross. La capa tiene su propio vaivén en cada clip.
+  Están en `Assets/Resources/HomelanderAnim.bytes` y las reproduce `HomelanderAnimator.cs` moviendo los huesos directo
+  (no usa el sistema de animación de Unity, así que no hay que tocar ningún ajuste del .glb).
 - **Textura**: `Assets/Resources/Textures/Homelander_Atlas.jpg`.
 
 ## Si algo falla
 
 - **Mensaje "No se pudo cargar Homelander.glb"** → falta glTFast: Window → Package Manager → busca *glTFast* (debe ser 6.x). Luego Assets → Reimport All.
-- **Mensaje "no se encontraron sus animaciones"** → selecciona `Assets/Resources/Homelander.glb`, en el Inspector pon **Animation Type = Legacy** y pulsa **Apply**.
+- **Mensaje "no se pudo preparar su animación"** → dice cuántos huesos encontró; Assets → Reimport All y Play otra vez.
 - **Todo rosa / magenta** → el proyecto debe ser **Built-in Render Pipeline** (el de un proyecto 3D normal, no URP ni HDRP).
 - **Teclas/touch no responden** → Edit → Project Settings → Player → *Active Input Handling* = **Both**.
 - **Se ve muy rápido o lento** → los números están al inicio de `PlayerController.cs` (velocidades, salto, gravedad) y `HomelanderAnimator.cs` (velocidad de los clips).
+
+## Texto chiquito de abajo (depuración)
+
+Abajo a la izquierda sale una línea con: tipo de entrada, dedos tocando, joystick, si está en el suelo, la animación actual y cuántos huesos encontró.
+Si algo se ve mal, mándame una captura con esa línea visible.
 
 ## Dónde cambiar cosas
 
