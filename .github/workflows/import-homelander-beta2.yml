@@ -1,0 +1,52 @@
+name: Import Homelander Beta 2 and replace Unity project
+
+on:
+  push:
+    branches:
+      - homelander-beta2-import
+    paths:
+      - 'Homelander_Unity_Beta2.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  replace-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout import branch
+        uses: actions/checkout@v4
+        with:
+          ref: homelander-beta2-import
+          fetch-depth: 0
+
+      - name: Validate ZIP and replace project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Homelander_Unity_Beta2.zip
+          unzip -tq Homelander_Unity_Beta2.zip
+          rm -rf /tmp/homelander-beta2
+          mkdir -p /tmp/homelander-beta2
+          unzip -q Homelander_Unity_Beta2.zip -d /tmp/homelander-beta2
+          PROJECT=/tmp/homelander-beta2/Homelander_Unity
+          test -s "$PROJECT/ProjectSettings/ProjectVersion.txt"
+          test -s "$PROJECT/Assets/Resources/Homelander.glb"
+          test -s "$PROJECT/Assets/Scripts/Bootstrap.cs"
+          test -s "$PROJECT/Assets/Scripts/GameRoot.cs"
+          mkdir -p "$PROJECT/Assets/Scenes"
+          if [ -f BellwoodBetaUnity/Assets/Scenes/Ben10Start.unity ]; then
+            cp BellwoodBetaUnity/Assets/Scenes/Ben10Start.unity "$PROJECT/Assets/Scenes/Ben10Start.unity"
+          else
+            echo "Existing startup scene not found; aborting to avoid a broken Unity build."
+            exit 1
+          fi
+          rm -rf BellwoodBetaUnity
+          mkdir -p BellwoodBetaUnity
+          cp -a "$PROJECT/." BellwoodBetaUnity/
+          rm -f Homelander_Unity_Beta2.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update project to Homelander Unity Beta 2"
+          git push origin HEAD:refs/heads/galvan-unity-rebuild
