@@ -1,0 +1,42 @@
+name: Import Ben 10 ZIP and replace GALVAN project
+
+on:
+  push:
+    branches:
+      - ben10-import
+    paths:
+      - 'Ben10_Unity_Beta1.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  replace-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout import branch
+        uses: actions/checkout@v4
+        with:
+          ref: ben10-import
+          fetch-depth: 0
+
+      - name: Validate original ZIP and replace Unity project folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Ben10_Unity_Beta1.zip
+          unzip -tq Ben10_Unity_Beta1.zip
+          rm -rf /tmp/ben10-unpack
+          mkdir -p /tmp/ben10-unpack
+          unzip -q Ben10_Unity_Beta1.zip -d /tmp/ben10-unpack
+          test -d /tmp/ben10-unpack/Ben10_Unity
+          test -s /tmp/ben10-unpack/Ben10_Unity/ProjectSettings/ProjectVersion.txt
+          rm -rf BellwoodBetaUnity
+          mkdir -p BellwoodBetaUnity
+          cp -a /tmp/ben10-unpack/Ben10_Unity/. BellwoodBetaUnity/
+          rm -f Ben10_Unity_Beta1.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace GALVAN project with original Ben 10 Unity Beta 1"
+          git push origin HEAD:refs/heads/galvan-unity-rebuild
