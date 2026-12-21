@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
 using CUE4Parse.FileProvider;
+using CUE4Parse.Encryption.Aes;
+using CUE4Parse.MappingsProvider.Usmap;
+using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse_Conversion;
@@ -19,6 +22,7 @@ public sealed class MainPage : ContentPage
         Path.Combine(FileSystem.AppDataDirectory, "exports");
 
     private readonly Picker _enginePicker;
+    private readonly Entry _aesKeyEntry;
     private readonly SearchBar _searchBar;
     private readonly Label _statusLabel;
     private readonly Label _countLabel;
@@ -85,6 +89,15 @@ public sealed class MainPage : ContentPage
                 "GAME_UE5_4", "GAME_UE5_5", "GAME_UE5_6"
             },
             SelectedIndex = 0
+        };
+
+        _aesKeyEntry = new Entry
+        {
+            Placeholder = "Clave AES autorizada (opcional, 64 caracteres hex)",
+            IsPassword = true,
+            TextColor = Colors.White,
+            PlaceholderColor = Color.FromArgb("#9BA99B"),
+            BackgroundColor = Color.FromArgb("#202820")
         };
 
         _scanButton = MakeButton("2. Montar archivos y buscar recursos", "#293B2A");
@@ -206,7 +219,7 @@ public sealed class MainPage : ContentPage
                 {
                     heading, subtitle, info, pickButton,
                     new Label { Text = "Versión del motor", TextColor = Colors.White, FontAttributes = FontAttributes.Bold },
-                    _enginePicker, _scanButton,
+                    _enginePicker, _aesKeyEntry, _scanButton,
                     _statusLabel, _countLabel, _searchBar, _assetList,
                     new Label { Text = "Objetos dentro del paquete", TextColor = Color.FromArgb("#8DFF75"), FontAttributes = FontAttributes.Bold, FontSize = 16 },
                     _exportList, _inspectButton, _detailLabel, _exportButton,
@@ -292,6 +305,15 @@ public sealed class MainPage : ContentPage
         try
         {
             var engineName = _enginePicker.SelectedItem?.ToString() ?? "GAME_UE4_27";
+            var aesKey = _aesKeyEntry.Text?.Trim();
+            if (!string.IsNullOrWhiteSpace(aesKey))
+            {
+                var keyHex = aesKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? aesKey[2..] : aesKey;
+                if (keyHex.Length != 64 || !keyHex.All(Uri.IsHexDigit))
+                    throw new InvalidOperationException("La clave AES debe tener 64 caracteres hexadecimales (256 bits).");
+                aesKey = "0x" + keyHex;
+            }
+
             var result = await Task.Run(() =>
             {
                 if (!Enum.TryParse<EGame>(engineName, out var game))
@@ -300,10 +322,21 @@ public sealed class MainPage : ContentPage
                 var provider = new DefaultFileProvider(
                     _archiveDirectory,
                     SearchOption.TopDirectoryOnly,
-                    true,
-                    new VersionContainer(game));
+                    new VersionContainer(game),
+                    StringComparer.OrdinalIgnoreCase);
+
+                var mappingFile = Directory.EnumerateFiles(_archiveDirectory, "*.usmap").FirstOrDefault();
+                if (mappingFile is not null)
+                    provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFile);
 
                 provider.Initialize();
+
+                var submittedKeys = 0;
+                if (!string.IsNullOrWhiteSpace(aesKey))
+                {
+                    submittedKeys = provider.SubmitKey(new FGuid(), new FAesKey(aesKey));
+                    provider.PostMount();
+                }
                 var paths = provider.Files.Values
                     .Where(x => x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
                              || x.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
@@ -312,7 +345,7 @@ public sealed class MainPage : ContentPage
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                return (provider, paths);
+                return (provider, paths, submittedKeys, mappingFile is not null);
             });
 
             _provider = result.provider;
@@ -320,9 +353,14 @@ public sealed class MainPage : ContentPage
                 _assetPaths.Add(path);
 
             _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0}";
+            var extra = result.mappingFile
+                ? " Mapa .usmap cargado."
+                : " Sin .usmap.";
+            if (result.submittedKeys > 0) extra += $" Claves aceptadas: {result.submittedKeys}.";
+            else if (!string.IsNullOrWhiteSpace(aesKey)) extra += " La clave no desbloqueó ningún contenedor.";
             _statusLabel.Text = _assetPaths.Count == 0
                 ? "No se detectaron paquetes .uasset/.umap. Revisa la versión y los archivos seleccionados."
-                : "Índice leído. Usa el buscador para filtrar los paquetes.";
+                : "Índice leído. Usa el buscador para filtrar los paquetes." + extra;
         }
         catch (Exception ex)
         {
@@ -542,8 +580,7 @@ public sealed class MainPage : ContentPage
             });
 
             _latestExportPath = result.FirstOrDefault();
-            _latestModelPath = result.FirstOrDefault(x => x.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)
-                || x.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase));
+            _latestModelPath = result.FirstOrDefault(x => x.EndsWith(".glb", StringComparison.OrdinalIgnoreCase));
 
             var png = result.FirstOrDefault(x => x.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
             if (png is not null)
