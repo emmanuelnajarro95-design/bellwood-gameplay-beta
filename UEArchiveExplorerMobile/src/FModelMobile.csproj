@@ -13,8 +13,12 @@
     <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
   </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+    <PackageReference Include="CUE4Parse" Version="1.2.2" />
   </ItemGroup>
 </Project>
