@@ -353,14 +353,16 @@ public sealed class MainPage : ContentPage
             {
                 PickerTitle = "Selecciona los archivos PAK / UTOC / UCAS y recursos relacionados"
             });
-            if (files is null || files.Count == 0) return;
+            if (files is null) return;
+            var selectedFiles = files.ToList();
+            if (selectedFiles.Count == 0) return;
 
             Directory.CreateDirectory(_archiveDirectory);
             var copied = 0;
             var ignored = 0;
             long copiedBytes = 0;
 
-            foreach (var file in files)
+            foreach (var file in selectedFiles)
             {
                 var safeName = Path.GetFileName(file.FileName);
                 var extension = Path.GetExtension(safeName);
