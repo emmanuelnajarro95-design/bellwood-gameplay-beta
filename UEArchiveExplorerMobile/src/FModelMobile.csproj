@@ -21,9 +21,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
-    <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
-  </ItemGroup>
+    <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" /></ItemGroup>
 
   <ItemGroup>
     <MauiIcon Include="Resources\\AppIcon\\appicon.svg" ForegroundFile="Resources\\AppIcon\\appiconfg.svg" Color="#0D120E" />
