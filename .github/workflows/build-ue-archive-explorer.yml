@@ -132,8 +132,8 @@ jobs:
             echo "apksigner not found; APK archive integrity was checked."
           fi
 
-          cp "$apk" artifacts/UE-Archive-Explorer-Mobile.apk
-          rm -f artifacts/*.apk
+          mv "$apk" artifacts/UE-Archive-Explorer-Mobile.apk
+          find artifacts -maxdepth 1 -type f -name '*.apk' ! -name 'UE-Archive-Explorer-Mobile.apk' -delete
           echo "Release APK ready:"
           ls -lh artifacts/UE-Archive-Explorer-Mobile.apk
 
