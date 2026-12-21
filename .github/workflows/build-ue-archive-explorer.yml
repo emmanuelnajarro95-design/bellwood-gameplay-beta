@@ -140,7 +140,7 @@ jobs:
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UE-Archive-Explorer-Mobile-Android-0.5.0
+          name: UE-Archive-Explorer-Mobile-Android-0.6.0
           path: artifacts/UE-Archive-Explorer-Mobile.apk
           if-no-files-found: error
           retention-days: 30
