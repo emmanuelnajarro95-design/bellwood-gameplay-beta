@@ -45,6 +45,7 @@ jobs:
           --framework net10.0-android
           --property:AndroidPackageFormat=apk
           --property:PublishTrimmed=false
+          --property:RunAOTCompilation=false
           --property:AndroidLinkMode=None
           --output artifacts
 
