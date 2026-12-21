@@ -14,19 +14,22 @@ namespace UEArchiveExplorerMobile;
 public sealed class MainPage : ContentPage
 {
     private static readonly string[] SupportedExtensions =
-        [".pak", ".utoc", ".ucas", ".sig", ".uasset", ".umap", ".uproject", ".usmap"];
+    [
+        ".pak", ".utoc", ".ucas", ".sig", ".uasset", ".umap", ".uexp",
+        ".ubulk", ".uptnl", ".tfc", ".uproject", ".uplugin", ".usmap",
+        ".ini", ".locres", ".locmeta", ".bin"
+    ];
 
-    private readonly string _archiveDirectory =
-        Path.Combine(FileSystem.AppDataDirectory, "archives");
-    private readonly string _exportDirectory =
-        Path.Combine(FileSystem.AppDataDirectory, "exports");
-
+    private readonly string _archiveDirectory = Path.Combine(FileSystem.AppDataDirectory, "archives");
+    private readonly string _exportDirectory = Path.Combine(FileSystem.AppDataDirectory, "exports");
     private readonly Picker _enginePicker;
     private readonly Entry _aesKeyEntry;
+    private readonly Entry _aesGuidEntry;
     private readonly SearchBar _searchBar;
     private readonly Label _statusLabel;
     private readonly Label _countLabel;
     private readonly Label _detailLabel;
+    private readonly Label _importSummaryLabel;
     private readonly Image _texturePreview;
     private readonly CollectionView _assetList;
     private readonly CollectionView _exportList;
@@ -35,11 +38,13 @@ public sealed class MainPage : ContentPage
     private readonly Button _scanButton;
     private readonly Button _inspectButton;
     private readonly Button _exportButton;
+    private readonly Button _batchExportButton;
     private readonly Button _previewButton;
     private readonly Button _shareButton;
+    private readonly Button _clearImportsButton;
+    private readonly Button _clearExportsButton;
 
     private DefaultFileProvider? _provider;
-    private string? _selectedAssetPath;
     private ExportRow? _selectedExport;
     private string? _latestExportPath;
     private string? _latestModelPath;
@@ -50,7 +55,7 @@ public sealed class MainPage : ContentPage
     public MainPage()
     {
         Title = "UE Archive Explorer";
-        BackgroundColor = Color.FromArgb("#101510");
+        BackgroundColor = Color.FromArgb("#0D120E");
 
         var heading = new Label
         {
@@ -62,20 +67,31 @@ public sealed class MainPage : ContentPage
 
         var subtitle = new Label
         {
-            Text = "Explorador Android para archivos de Unreal Engine 4 y 5",
-            FontSize = 13,
-            TextColor = Colors.LightGray
+            Text = "UNREAL ENGINE PACKAGE LAB · ANDROID",
+            FontSize = 11,
+            CharacterSpacing = 1.4,
+            TextColor = Color.FromArgb("#9DAA9D")
         };
 
         var info = new Label
         {
-            Text = "Importa los archivos relacionados del mismo juego. PAK o el conjunto UTOC + UCAS. Los recursos protegidos requieren las claves y los mapas de tipos legítimos correspondientes.",
+            Text = "Explora paquetes PAK e IoStore, localiza recursos y exporta modelos o texturas compatibles desde tu teléfono.",
             FontSize = 13,
             TextColor = Color.FromArgb("#D4DDD2")
         };
 
-        var pickButton = MakeButton("1. Importar archivos del juego", "#78D95F", "#0A1408");
+        var pickButton = MakeButton("IMPORTAR ARCHIVOS DEL JUEGO", "#78D95F", "#0A1408");
         pickButton.Clicked += async (_, _) => await PickFilesAsync();
+
+        _clearImportsButton = MakeButton("Vaciar archivos importados", "#263328");
+        _clearImportsButton.Clicked += async (_, _) => await ClearImportsAsync();
+
+        _importSummaryLabel = new Label
+        {
+            Text = "No hay archivos importados.",
+            FontSize = 11,
+            TextColor = Color.FromArgb("#AEB9AE")
+        };
 
         _enginePicker = new Picker
         {
@@ -93,19 +109,27 @@ public sealed class MainPage : ContentPage
 
         _aesKeyEntry = new Entry
         {
-            Placeholder = "Clave AES autorizada (opcional, 64 caracteres hex)",
+            Placeholder = "Clave AES (opcional, 64 caracteres hex)",
             IsPassword = true,
             TextColor = Colors.White,
             PlaceholderColor = Color.FromArgb("#9BA99B"),
             BackgroundColor = Color.FromArgb("#202820")
         };
 
-        _scanButton = MakeButton("2. Montar archivos y buscar recursos", "#293B2A");
+        _aesGuidEntry = new Entry
+        {
+            Placeholder = "GUID AES (opcional; vacío = GUID cero)",
+            TextColor = Colors.White,
+            PlaceholderColor = Color.FromArgb("#9BA99B"),
+            BackgroundColor = Color.FromArgb("#202820")
+        };
+
+        _scanButton = MakeButton("MONTAR ARCHIVOS Y LEER ÍNDICE", "#293B2A");
         _scanButton.Clicked += async (_, _) => await ScanArchivesAsync();
 
         _statusLabel = new Label
         {
-            Text = "Estado: importa los archivos del juego para comenzar.",
+            Text = "Estado: importa los archivos relacionados del mismo juego.",
             FontSize = 12,
             TextColor = Colors.LightGray
         };
@@ -120,7 +144,7 @@ public sealed class MainPage : ContentPage
 
         _searchBar = new SearchBar
         {
-            Placeholder = "Buscar Ben, Kevin, Gwen, Mesh, Texture...",
+            Placeholder = "Buscar Ben, Kevin, Gwen, Mesh, Texture…",
             TextColor = Colors.White,
             PlaceholderColor = Color.FromArgb("#9BA99B"),
             BackgroundColor = Color.FromArgb("#202820")
@@ -131,8 +155,33 @@ public sealed class MainPage : ContentPage
         {
             ItemsSource = _assetPaths,
             SelectionMode = SelectionMode.Single,
-            HeightRequest = 235,
-            EmptyView = new Label { Text = "Todavía no hay paquetes. Monta primero los archivos.", TextColor = Colors.LightGray }
+            HeightRequest = 245,
+            EmptyView = new Label
+            {
+                Text = "Todavía no hay paquetes. Monta primero los archivos.",
+                TextColor = Colors.LightGray,
+                Padding = 12
+            },
+            ItemTemplate = new DataTemplate(() =>
+            {
+                var label = new Label
+                {
+                    FontSize = 11,
+                    TextColor = Color.FromArgb("#E0E8DF"),
+                    Margin = new Thickness(8, 7),
+                    LineBreakMode = LineBreakMode.TailTruncation
+                };
+                label.SetBinding(Label.TextProperty, ".");
+                return new Border
+                {
+                    Stroke = Color.FromArgb("#344234"),
+                    StrokeThickness = 1,
+                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
+                    Padding = 2,
+                    Margin = new Thickness(0, 2),
+                    Content = label
+                };
+            })
         };
         _assetList.SelectionChanged += async (_, e) =>
         {
@@ -144,14 +193,21 @@ public sealed class MainPage : ContentPage
         {
             ItemsSource = _exports,
             SelectionMode = SelectionMode.Single,
-            HeightRequest = 210,
+            HeightRequest = 220,
+            EmptyView = new Label
+            {
+                Text = "Selecciona un paquete para mostrar sus objetos.",
+                TextColor = Colors.LightGray,
+                Padding = 12
+            },
             ItemTemplate = new DataTemplate(() =>
             {
                 var label = new Label
                 {
                     FontSize = 12,
                     TextColor = Color.FromArgb("#E0E8DF"),
-                    Margin = new Thickness(8, 7)
+                    Margin = new Thickness(8, 7),
+                    LineBreakMode = LineBreakMode.TailTruncation
                 };
                 label.SetBinding(Label.TextProperty, nameof(ExportRow.Display));
                 return new Border
@@ -160,7 +216,7 @@ public sealed class MainPage : ContentPage
                     StrokeThickness = 1,
                     StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
                     Padding = 2,
-                    Margin = new Thickness(0, 3),
+                    Margin = new Thickness(0, 2),
                     Content = label
                 };
             })
@@ -169,42 +225,49 @@ public sealed class MainPage : ContentPage
         {
             _selectedExport = e.CurrentSelection.FirstOrDefault() as ExportRow;
             _inspectButton.IsEnabled = _selectedExport is not null;
-            _exportButton.IsEnabled = _selectedExport is not null;
+            _exportButton.IsEnabled = _selectedExport is not null && IsExportable(_selectedExport.ClassName);
         };
 
-        _inspectButton = MakeButton("3. Ver detalles del objeto", "#304634");
+        _inspectButton = MakeButton("VER DETALLES DEL OBJETO", "#304634");
         _inspectButton.IsEnabled = false;
         _inspectButton.Clicked += async (_, _) => await InspectSelectedAsync();
 
-        _exportButton = MakeButton("4. Exportar objeto seleccionado", "#3A4E38");
+        _exportButton = MakeButton("EXPORTAR OBJETO SELECCIONADO", "#3A4E38");
         _exportButton.IsEnabled = false;
         _exportButton.Clicked += async (_, _) => await ExportSelectedAsync();
 
-        _previewButton = MakeButton("Abrir visor 3D del último modelo", "#25475C");
-        _previewButton.IsEnabled = false;
-        _previewButton.Clicked += async (_, _) => await PreviewLatestModelAsync();
-
-        _shareButton = MakeButton("Compartir último archivo exportado", "#25475C");
-        _shareButton.IsEnabled = false;
-        _shareButton.Clicked += async (_, _) => await ShareLatestExportAsync();
+        _batchExportButton = MakeButton("EXPORTAR TODOS LOS COMPATIBLES (MÁX. 100)", "#25475C");
+        _batchExportButton.IsEnabled = false;
+        _batchExportButton.Clicked += async (_, _) => await ExportCompatibleAsync();
 
         _detailLabel = new Label
         {
-            Text = "Detalles del objeto seleccionado aparecerán aquí.",
+            Text = "Los detalles y resultados de exportación aparecerán aquí.",
             FontSize = 12,
             TextColor = Color.FromArgb("#D4DDD2")
         };
 
         _texturePreview = new Image
         {
-            HeightRequest = 210,
+            HeightRequest = 230,
             Aspect = Aspect.AspectFit,
             BackgroundColor = Color.FromArgb("#171F17")
         };
 
+        _previewButton = MakeButton("ABRIR VISOR 3D", "#25475C");
+        _previewButton.IsEnabled = false;
+        _previewButton.Clicked += async (_, _) => await PreviewLatestModelAsync();
+
+        _shareButton = MakeButton("COMPARTIR ÚLTIMO ARCHIVO EXPORTADO", "#25475C");
+        _shareButton.IsEnabled = false;
+        _shareButton.Clicked += async (_, _) => await ShareLatestExportAsync();
+
+        _clearExportsButton = MakeButton("Vaciar exportaciones", "#263328");
+        _clearExportsButton.Clicked += async (_, _) => await ClearExportsAsync();
+
         var footer = new Label
         {
-            Text = "Nota: el visor 3D inicial muestra geometría estática GLB. Texturas, esqueletos y reproducción de animaciones se están ampliando por etapas. La compatibilidad depende de la versión del juego, mapas .usmap y códecs usados.",
+            Text = "Compatibilidad experimental: los resultados dependen de la versión exacta del juego, los mapas .usmap, las claves que tengas autorizadas y los códecs de compresión. El visor muestra geometría estática; aún no reproduce animaciones.",
             FontSize = 11,
             TextColor = Color.FromArgb("#AEB9AE")
         };
@@ -213,21 +276,34 @@ public sealed class MainPage : ContentPage
         {
             Content = new VerticalStackLayout
             {
-                Padding = new Thickness(16, 22),
-                Spacing = 11,
+                Padding = new Thickness(15, 22),
+                Spacing = 10,
                 Children =
                 {
-                    heading, subtitle, info, pickButton,
-                    new Label { Text = "Versión del motor", TextColor = Colors.White, FontAttributes = FontAttributes.Bold },
-                    _enginePicker, _aesKeyEntry, _scanButton,
+                    heading, subtitle, info, pickButton, _clearImportsButton, _importSummaryLabel,
+                    SectionLabel("CONFIGURACIÓN DE UNREAL"),
+                    _enginePicker, _aesKeyEntry, _aesGuidEntry, _scanButton,
                     _statusLabel, _countLabel, _searchBar, _assetList,
-                    new Label { Text = "Objetos dentro del paquete", TextColor = Color.FromArgb("#8DFF75"), FontAttributes = FontAttributes.Bold, FontSize = 16 },
-                    _exportList, _inspectButton, _detailLabel, _exportButton,
-                    _texturePreview, _previewButton, _shareButton, footer
+                    SectionLabel("OBJETOS DEL PAQUETE"),
+                    _exportList, _inspectButton, _detailLabel, _exportButton, _batchExportButton,
+                    SectionLabel("VISTA PREVIA Y ARCHIVOS"),
+                    _texturePreview, _previewButton, _shareButton, _clearExportsButton, footer
                 }
             }
         };
+
+        RefreshImportSummary();
     }
+
+    private static Label SectionLabel(string text) => new()
+    {
+        Text = text,
+        TextColor = Color.FromArgb("#8DFF75"),
+        FontAttributes = FontAttributes.Bold,
+        FontSize = 13,
+        CharacterSpacing = 1.0,
+        Margin = new Thickness(0, 8, 0, 0)
+    };
 
     private static Button MakeButton(string text, string background, string foreground = "#FFFFFF") => new()
     {
@@ -235,8 +311,37 @@ public sealed class MainPage : ContentPage
         BackgroundColor = Color.FromArgb(background),
         TextColor = Color.FromArgb(foreground),
         CornerRadius = 12,
-        HeightRequest = 49
+        HeightRequest = 48,
+        FontSize = 12,
+        FontAttributes = FontAttributes.Bold
     };
+
+    private void RefreshImportSummary()
+    {
+        try
+        {
+            Directory.CreateDirectory(_archiveDirectory);
+            var files = Directory.EnumerateFiles(_archiveDirectory).ToList();
+            var size = files.Sum(path => new FileInfo(path).Length);
+            _importSummaryLabel.Text = files.Count == 0
+                ? "No hay archivos importados."
+                : $"Archivos guardados: {files.Count} · Tamaño: {FormatSize(size)}";
+            _clearImportsButton.IsEnabled = files.Count > 0 && !_working;
+        }
+        catch (Exception ex)
+        {
+            _importSummaryLabel.Text = "No se pudo consultar el almacenamiento: " + ex.Message;
+        }
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        string[] units = ["B", "KB", "MB", "GB"];
+        double size = bytes;
+        var unit = 0;
+        while (size >= 1024 && unit < units.Length - 1) { size /= 1024; unit++; }
+        return $"{size:0.0} {units[unit]}";
+    }
 
     private async Task PickFilesAsync()
     {
@@ -246,14 +351,14 @@ public sealed class MainPage : ContentPage
         {
             var files = await FilePicker.Default.PickMultipleAsync(new PickOptions
             {
-                PickerTitle = "Selecciona PAK / UTOC / UCAS y archivos relacionados"
+                PickerTitle = "Selecciona los archivos PAK / UTOC / UCAS y recursos relacionados"
             });
-
-            if (files is null) return;
+            if (files is null || files.Count == 0) return;
 
             Directory.CreateDirectory(_archiveDirectory);
             var copied = 0;
             var ignored = 0;
+            long copiedBytes = 0;
 
             foreach (var file in files)
             {
@@ -271,19 +376,82 @@ public sealed class MainPage : ContentPage
                     destination, FileMode.Create, FileAccess.Write, FileShare.None,
                     bufferSize: 1024 * 1024, useAsync: true);
                 await sourceStream.CopyToAsync(targetStream);
+                copiedBytes += targetStream.Length;
                 copied++;
             }
 
             _provider = null;
             _assetPaths.Clear();
             _exports.Clear();
-            _statusLabel.Text = $"Importados: {copied}. Ignorados: {ignored}.";
-            _countLabel.Text = "Paquetes: 0";
+            _selectedExport = null;
+            _batchExportButton.IsEnabled = false;
+            _inspectButton.IsEnabled = false;
+            _exportButton.IsEnabled = false;
+            _statusLabel.Text = $"Importación terminada: {copied} archivo(s), {ignored} omitido(s).";
+            _detailLabel.Text = "Vuelve a montar el índice después de importar archivos nuevos.";
+            RefreshImportSummary();
+            if (copied == 0)
+                await DisplayAlert("Sin archivos compatibles", "No se importó ningún archivo de las extensiones admitidas.", "OK");
+            else
+                _importSummaryLabel.Text += $" · Última importación: {FormatSize(copiedBytes)}";
         }
         catch (Exception ex)
         {
             _statusLabel.Text = $"No se pudieron importar los archivos: {ex.Message}";
         }
+    }
+
+    private async Task ClearImportsAsync()
+    {
+        if (_working) return;
+        var confirm = await DisplayAlert(
+            "Vaciar archivos importados",
+            "Se eliminarán las copias guardadas dentro de esta app. Los archivos originales de tu teléfono no se borrarán.",
+            "Vaciar", "Cancelar");
+        if (!confirm) return;
+
+        try
+        {
+            if (Directory.Exists(_archiveDirectory))
+                foreach (var file in Directory.EnumerateFiles(_archiveDirectory))
+                    File.Delete(file);
+
+            _provider = null;
+            _assetPaths.Clear();
+            _exports.Clear();
+            _selectedExport = null;
+            _batchExportButton.IsEnabled = false;
+            _inspectButton.IsEnabled = false;
+            _exportButton.IsEnabled = false;
+            _statusLabel.Text = "Archivos importados eliminados.";
+            _detailLabel.Text = "Importa los archivos de un solo juego antes de montar el índice.";
+            RefreshImportSummary();
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = $"No se pudieron eliminar los archivos: {ex.Message}";
+        }
+    }
+
+    private static (string Key, FGuid Guid) ParseAesConfiguration(string? keyText, string? guidText)
+    {
+        var key = keyText?.Trim() ?? "";
+        var guid = guidText?.Trim() ?? "";
+        if (key.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) key = key[2..];
+        if (key.Length != 64 || !key.All(Uri.IsHexDigit))
+            throw new InvalidOperationException("La clave AES debe tener exactamente 64 caracteres hexadecimales.");
+
+        FGuid parsedGuid = default;
+        if (!string.IsNullOrWhiteSpace(guid))
+        {
+            var compact = guid.Replace("-", "").Replace("{", "").Replace("}", "").Replace("(", "").Replace(")", "").Trim();
+            if (compact.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) compact = compact[2..];
+            if (compact.Length != 32 || !compact.All(Uri.IsHexDigit))
+                throw new InvalidOperationException("El GUID AES debe tener 32 caracteres hexadecimales o formato GUID estándar.");
+            parsedGuid = new FGuid(compact);
+        }
+
+        return ("0x" + key, parsedGuid);
     }
 
     private async Task ScanArchivesAsync()
@@ -295,9 +463,31 @@ public sealed class MainPage : ContentPage
             return;
         }
 
+        string? aesKey = null;
+        FGuid aesGuid = default;
+        if (!string.IsNullOrWhiteSpace(_aesKeyEntry.Text))
+        {
+            try
+            {
+                var parsed = ParseAesConfiguration(_aesKeyEntry.Text, _aesGuidEntry.Text);
+                aesKey = parsed.Key;
+                aesGuid = parsed.Guid;
+            }
+            catch (Exception ex)
+            {
+                _statusLabel.Text = ex.Message;
+                return;
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(_aesGuidEntry.Text))
+        {
+            _statusLabel.Text = "Escribe también la clave AES; el GUID solo no permite montar el contenedor.";
+            return;
+        }
+
         _working = true;
         _scanButton.IsEnabled = false;
-        _statusLabel.Text = "Montando archivos Unreal y leyendo el índice…";
+        _statusLabel.Text = "Montando contenedores Unreal y leyendo el índice…";
         _assetPaths.Clear();
         _exports.Clear();
         _provider = null;
@@ -305,15 +495,6 @@ public sealed class MainPage : ContentPage
         try
         {
             var engineName = _enginePicker.SelectedItem?.ToString() ?? "GAME_UE4_27";
-            var aesKey = _aesKeyEntry.Text?.Trim();
-            if (!string.IsNullOrWhiteSpace(aesKey))
-            {
-                var keyHex = aesKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? aesKey[2..] : aesKey;
-                if (keyHex.Length != 64 || !keyHex.All(Uri.IsHexDigit))
-                    throw new InvalidOperationException("La clave AES debe tener 64 caracteres hexadecimales (256 bits).");
-                aesKey = "0x" + keyHex;
-            }
-
             var result = await Task.Run(() =>
             {
                 if (!Enum.TryParse<EGame>(engineName, out var game))
@@ -330,13 +511,13 @@ public sealed class MainPage : ContentPage
                     provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFile);
 
                 provider.Initialize();
-
                 var submittedKeys = 0;
-                if (!string.IsNullOrWhiteSpace(aesKey))
+                if (aesKey is not null)
                 {
-                    submittedKeys = provider.SubmitKey(new FGuid(), new FAesKey(aesKey));
+                    submittedKeys = provider.SubmitKey(aesGuid, new FAesKey(aesKey));
                     provider.PostMount();
                 }
+
                 var paths = provider.Files.Values
                     .Where(x => x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
                              || x.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
@@ -349,18 +530,17 @@ public sealed class MainPage : ContentPage
             });
 
             _provider = result.provider;
-            foreach (var path in result.paths)
-                _assetPaths.Add(path);
+            foreach (var path in result.paths) _assetPaths.Add(path);
 
             _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0}";
-            var extra = result.hasMapping
-                ? " Mapa .usmap cargado."
-                : " Sin .usmap.";
+            var extra = result.hasMapping ? " Mapa .usmap cargado." : " Sin .usmap.";
             if (result.submittedKeys > 0) extra += $" Claves aceptadas: {result.submittedKeys}.";
-            else if (!string.IsNullOrWhiteSpace(aesKey)) extra += " La clave no desbloqueó ningún contenedor.";
+            else if (aesKey is not null) extra += " La clave no desbloqueó ningún contenedor.";
             _statusLabel.Text = _assetPaths.Count == 0
-                ? "No se detectaron paquetes .uasset/.umap. Revisa la versión y los archivos seleccionados."
+                ? "No se detectaron paquetes .uasset/.umap. Revisa versión y archivos seleccionados."
                 : "Índice leído. Usa el buscador para filtrar los paquetes." + extra;
+
+            _batchExportButton.IsEnabled = false;
         }
         catch (Exception ex)
         {
@@ -370,6 +550,7 @@ public sealed class MainPage : ContentPage
         {
             _working = false;
             _scanButton.IsEnabled = true;
+            RefreshImportSummary();
         }
     }
 
@@ -377,52 +558,52 @@ public sealed class MainPage : ContentPage
     {
         if (_provider is null) return;
         var query = _searchBar.Text?.Trim();
-        var source = string.IsNullOrWhiteSpace(query)
-            ? _provider.Files.Values
-                .Where(x => x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
-                         || x.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
-                .Select(x => x.Path)
-            : _provider.Files.Values
-                .Where(x => (x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
-                          || x.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
-                         && x.Path.Contains(query, StringComparison.OrdinalIgnoreCase))
-                .Select(x => x.Path);
 
-        var filtered = source.Distinct(StringComparer.OrdinalIgnoreCase)
+        var source = _provider.Files.Values.Where(x =>
+            (x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+             || x.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
+            && (string.IsNullOrWhiteSpace(query) || x.Path.Contains(query, StringComparison.OrdinalIgnoreCase)));
+
+        var filtered = source.Select(x => x.Path)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
             .Take(1500)
             .ToList();
 
         _assetPaths.Clear();
         foreach (var path in filtered) _assetPaths.Add(path);
-        _countLabel.Text = $"Resultados de búsqueda: {filtered.Count:N0}" +
-            (filtered.Count == 1500 ? " (límite visual 1,500)" : "");
+        _countLabel.Text = $"Resultados: {filtered.Count:N0}" +
+            (filtered.Count == 1500 ? " (límite visual de 1,500; afina la búsqueda)" : "");
     }
 
     private async Task OpenPackageAsync(string path)
     {
         if (_working || _provider is null) return;
         _working = true;
-        _selectedAssetPath = path;
         _exports.Clear();
         _selectedExport = null;
         _inspectButton.IsEnabled = false;
         _exportButton.IsEnabled = false;
+        _batchExportButton.IsEnabled = false;
+        _texturePreview.Source = null;
+        _previewButton.IsEnabled = false;
+        _shareButton.IsEnabled = false;
         _detailLabel.Text = "Abriendo paquete y leyendo objetos…";
         _statusLabel.Text = $"Paquete: {Path.GetFileName(path)}";
 
         try
         {
+            var provider = _provider;
             var rows = await Task.Run(() =>
             {
-                var package = _provider.LoadPackage(path);
+                var package = provider.LoadPackage(path);
                 return package.GetExports()
                     .Select(obj =>
                     {
                         var objectName = obj.Name.ToString();
                         var className = obj.GetType().Name;
                         var objectPath = path + "." + objectName;
-                        return new ExportRow($"{className}  •  {objectName}", objectPath, objectName, className);
+                        return new ExportRow($"{className}  ·  {objectName}", objectPath, objectName, className);
                     })
                     .OrderBy(x => x.ClassName, StringComparer.OrdinalIgnoreCase)
                     .ThenBy(x => x.ObjectName, StringComparer.OrdinalIgnoreCase)
@@ -430,21 +611,32 @@ public sealed class MainPage : ContentPage
             });
 
             foreach (var row in rows) _exports.Add(row);
+            _batchExportButton.IsEnabled = rows.Any(x => IsExportable(x.ClassName));
             _statusLabel.Text = $"Objetos encontrados en el paquete: {rows.Count}.";
             _detailLabel.Text = rows.Count == 0
                 ? "El paquete no contiene exports legibles."
-                : "Selecciona un objeto y pulsa «Ver detalles» o «Exportar».";
+                : $"Hay {rows.Count(x => IsExportable(x.ClassName))} objeto(s) con exportador conocido.";
         }
         catch (Exception ex)
         {
             _statusLabel.Text = $"Error al abrir el paquete: {ex.Message}";
-            _detailLabel.Text = "Este paquete puede necesitar otra versión del motor o un mapa .usmap.";
+            _detailLabel.Text = "Puede requerir otra versión de Unreal, un archivo auxiliar o un mapa .usmap.";
         }
         finally
         {
             _working = false;
         }
     }
+
+    private static bool IsExportable(string className) =>
+        className.Contains("Texture", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("StaticMesh", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("SkeletalMesh", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("SkinnedAsset", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("AnimSequence", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("AnimMontage", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("AnimationAsset", StringComparison.OrdinalIgnoreCase)
+        || className.Contains("Material", StringComparison.OrdinalIgnoreCase);
 
     private async Task InspectSelectedAsync()
     {
@@ -455,12 +647,9 @@ public sealed class MainPage : ContentPage
 
         try
         {
-            var details = await Task.Run(() =>
-            {
-                var obj = _provider.LoadPackageObject(_selectedExport.ObjectPath);
-                return BuildObjectDetails(obj);
-            });
-
+            var provider = _provider;
+            var objectPath = _selectedExport.ObjectPath;
+            var details = await Task.Run(() => BuildObjectDetails(provider.LoadPackageObject(objectPath)));
             _detailLabel.Text = details;
             _statusLabel.Text = "Metadatos cargados.";
         }
@@ -487,7 +676,7 @@ public sealed class MainPage : ContentPage
 
         foreach (var property in obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
                      .Where(p => p.CanRead && p.GetIndexParameters().Length == 0)
-                     .Take(35))
+                     .Take(40))
         {
             if (property.Name is "Outer" or "Class" or "Package" or "Properties") continue;
             try
@@ -508,7 +697,7 @@ public sealed class MainPage : ContentPage
             }
             catch
             {
-                // Some parsed properties require unavailable bulk data; skip them safely.
+                // Skip lazily loaded or unsupported fields instead of failing the whole inspection.
             }
         }
 
@@ -521,12 +710,73 @@ public sealed class MainPage : ContentPage
         catch { return null; }
     }
 
+    private async Task<List<string>> ExportOneAsync(ExportRow row)
+    {
+        var provider = _provider ?? throw new InvalidOperationException("Monta el índice antes de exportar.");
+        return await Task.Run(async () =>
+        {
+            var exportObject = provider.LoadPackageObject(row.ObjectPath);
+            var className = exportObject.GetType().Name;
+            var isAnimation = exportObject is UAnimationAsset
+                || className.Contains("AnimSequence", StringComparison.OrdinalIgnoreCase)
+                || className.Contains("AnimMontage", StringComparison.OrdinalIgnoreCase)
+                || className.Contains("AnimationAsset", StringComparison.OrdinalIgnoreCase);
+            if (!IsExportable(className))
+                throw new NotSupportedException($"La exportación directa de {className} aún no está habilitada.");
+
+            Directory.CreateDirectory(_exportDirectory);
+            var session = new ExportSession { MaxDegreeOfParallelism = 1 };
+            session.Add(exportObject);
+
+            var format = isAnimation ? EMeshFormat.UEFormat : EMeshFormat.Gltf2;
+            var options = new ExportOptions(
+                meshFormat: format,
+                texturePlatform: CUE4Parse.UE4.Assets.Exports.Texture.ETexturePlatform.DesktopMobile,
+                textureFormat: ETextureFormat.Png,
+                exportMaterials: true,
+                exportMorphTargets: true);
+
+            var results = await session.RunAsync(_exportDirectory, options);
+            var files = results.Where(r => r.Success)
+                .SelectMany(r => r.DiskFilePaths ?? Array.Empty<string>())
+                .Where(File.Exists)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (files.Count == 0)
+            {
+                var errors = string.Join("; ", results.Where(r => r.Error is not null).Select(r => r.Error!.Message));
+                throw new IOException("El exportador no produjo archivos. " + errors);
+            }
+
+            return files;
+        });
+    }
+
+    private void ShowExportResults(List<string> files)
+    {
+        if (files.Count == 0) return;
+        _latestExportPath = files[0];
+        _latestModelPath = files.FirstOrDefault(x => x.EndsWith(".glb", StringComparison.OrdinalIgnoreCase));
+
+        var png = files.FirstOrDefault(x => x.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+        if (png is not null)
+        {
+            _texturePreview.Source = ImageSource.FromFile(png);
+            _texturePreview.HeightRequest = 260;
+        }
+
+        _shareButton.IsEnabled = !string.IsNullOrWhiteSpace(_latestExportPath);
+        _previewButton.IsEnabled = !string.IsNullOrWhiteSpace(_latestModelPath);
+        _detailLabel.Text = string.Join(Environment.NewLine,
+            files.Select(x => $"{Path.GetFileName(x)} · {FormatSize(new FileInfo(x).Length)}"));
+    }
+
     private async Task ExportSelectedAsync()
     {
         if (_working || _provider is null || _selectedExport is null) return;
         _working = true;
         _exportButton.IsEnabled = false;
-        _statusLabel.Text = "Preparando exportación…";
         _texturePreview.Source = null;
         _latestExportPath = null;
         _latestModelPath = null;
@@ -535,64 +785,10 @@ public sealed class MainPage : ContentPage
 
         try
         {
-            var exportRow = _selectedExport;
-            var result = await Task.Run(async () =>
-            {
-                var exportObject = _provider.LoadPackageObject(exportRow.ObjectPath);
-                var className = exportObject.GetType().Name;
-                var isAnimation = exportObject is UAnimationAsset
-                    || className.Contains("AnimSequence", StringComparison.OrdinalIgnoreCase)
-                    || className.Contains("AnimMontage", StringComparison.OrdinalIgnoreCase);
-                var isTexture = className.Contains("Texture", StringComparison.OrdinalIgnoreCase);
-                var isMesh = className.Contains("StaticMesh", StringComparison.OrdinalIgnoreCase)
-                    || className.Contains("SkeletalMesh", StringComparison.OrdinalIgnoreCase)
-                    || className.Contains("SkinnedAsset", StringComparison.OrdinalIgnoreCase);
-
-                if (!isAnimation && !isTexture && !isMesh
-                    && !className.Contains("Material", StringComparison.OrdinalIgnoreCase))
-                    throw new NotSupportedException($"La exportación directa de {className} aún no está habilitada.");
-
-                Directory.CreateDirectory(_exportDirectory);
-                var session = new ExportSession { MaxDegreeOfParallelism = 1 };
-                session.Add(exportObject);
-
-                var format = isAnimation ? EMeshFormat.UEFormat : EMeshFormat.Gltf2;
-                var options = new ExportOptions(
-                    meshFormat: format,
-                    texturePlatform: CUE4Parse.UE4.Assets.Exports.Texture.ETexturePlatform.DesktopMobile,
-                    textureFormat: ETextureFormat.Png,
-                    exportMaterials: true,
-                    exportMorphTargets: true);
-
-                var results = await session.RunAsync(_exportDirectory, options);
-                var files = results.Where(r => r.Success)
-                    .SelectMany(r => r.DiskFilePaths ?? Array.Empty<string>())
-                    .Where(File.Exists)
-                    .ToList();
-
-                if (files.Count == 0)
-                {
-                    var errors = string.Join("; ", results.Where(r => r.Error is not null).Select(r => r.Error!.Message));
-                    throw new IOException("El exportador no produjo archivos. " + errors);
-                }
-
-                return files;
-            });
-
-            _latestExportPath = result.FirstOrDefault();
-            _latestModelPath = result.FirstOrDefault(x => x.EndsWith(".glb", StringComparison.OrdinalIgnoreCase));
-
-            var png = result.FirstOrDefault(x => x.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
-            if (png is not null)
-            {
-                _texturePreview.Source = ImageSource.FromFile(png);
-                _texturePreview.HeightRequest = 260;
-            }
-
-            _shareButton.IsEnabled = !string.IsNullOrWhiteSpace(_latestExportPath);
-            _previewButton.IsEnabled = !string.IsNullOrWhiteSpace(_latestModelPath);
-            _statusLabel.Text = $"Exportación completada: {result.Count} archivo(s). Guardados dentro de la carpeta privada de la app.";
-            _detailLabel.Text = string.Join(Environment.NewLine, result.Select(x => $"{Path.GetFileName(x)}  •  {new FileInfo(x).Length / 1024:N0} KB"));
+            _statusLabel.Text = "Preparando exportación…";
+            var files = await ExportOneAsync(_selectedExport);
+            ShowExportResults(files);
+            _statusLabel.Text = $"Exportación completada: {files.Count} archivo(s).";
         }
         catch (Exception ex)
         {
@@ -601,7 +797,64 @@ public sealed class MainPage : ContentPage
         finally
         {
             _working = false;
-            _exportButton.IsEnabled = _selectedExport is not null;
+            _exportButton.IsEnabled = _selectedExport is not null && IsExportable(_selectedExport.ClassName);
+        }
+    }
+
+    private async Task ExportCompatibleAsync()
+    {
+        if (_working || _provider is null) return;
+        var rows = _exports.Where(x => IsExportable(x.ClassName)).Take(100).ToList();
+        if (rows.Count == 0)
+        {
+            _statusLabel.Text = "Este paquete no contiene objetos con exportador conocido.";
+            return;
+        }
+
+        var confirmed = await DisplayAlert(
+            "Exportación por lote",
+            $"Se intentarán exportar {rows.Count} objetos compatibles, uno por uno. Algunos pueden fallar si necesitan datos auxiliares o formatos no soportados. ¿Continuar?",
+            "Exportar", "Cancelar");
+        if (!confirmed) return;
+
+        _working = true;
+        _batchExportButton.IsEnabled = false;
+        _exportButton.IsEnabled = false;
+        _previewButton.IsEnabled = false;
+        _shareButton.IsEnabled = false;
+        var completed = 0;
+        var failed = 0;
+        var allFiles = new List<string>();
+
+        try
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                _statusLabel.Text = $"Exportando {i + 1}/{rows.Count}: {rows[i].ObjectName}";
+                try
+                {
+                    allFiles.AddRange(await ExportOneAsync(rows[i]));
+                    completed++;
+                }
+                catch
+                {
+                    failed++;
+                }
+            }
+
+            allFiles = allFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            ShowExportResults(allFiles);
+            _statusLabel.Text = $"Lote terminado: {completed} objeto(s) exportados, {failed} con error, {allFiles.Count} archivo(s).";
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = $"La exportación por lote se interrumpió: {ex.Message}";
+        }
+        finally
+        {
+            _working = false;
+            _batchExportButton.IsEnabled = _exports.Any(x => IsExportable(x.ClassName));
+            _exportButton.IsEnabled = _selectedExport is not null && IsExportable(_selectedExport.ClassName);
         }
     }
 
@@ -630,6 +883,35 @@ public sealed class MainPage : ContentPage
         catch (Exception ex)
         {
             _statusLabel.Text = $"No se pudo compartir el archivo: {ex.Message}";
+        }
+    }
+
+    private async Task ClearExportsAsync()
+    {
+        if (_working) return;
+        var confirm = await DisplayAlert(
+            "Vaciar exportaciones",
+            "Se eliminarán únicamente los archivos exportados dentro de esta app.",
+            "Vaciar", "Cancelar");
+        if (!confirm) return;
+
+        try
+        {
+            if (Directory.Exists(_exportDirectory))
+                foreach (var file in Directory.EnumerateFiles(_exportDirectory, "*", SearchOption.AllDirectories))
+                    File.Delete(file);
+
+            _latestExportPath = null;
+            _latestModelPath = null;
+            _texturePreview.Source = null;
+            _previewButton.IsEnabled = false;
+            _shareButton.IsEnabled = false;
+            _detailLabel.Text = "La carpeta de exportaciones está vacía.";
+            _statusLabel.Text = "Exportaciones eliminadas.";
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = $"No se pudieron limpiar las exportaciones: {ex.Message}";
         }
     }
 }
