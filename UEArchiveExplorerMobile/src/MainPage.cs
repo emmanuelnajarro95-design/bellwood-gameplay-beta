@@ -64,8 +64,7 @@ public sealed class MainPage : ContentPage
             {
                 "GAME_UE4_27",
                 "GAME_UE5_0", "GAME_UE5_1", "GAME_UE5_2", "GAME_UE5_3",
-                "GAME_UE5_4", "GAME_UE5_5", "GAME_UE5_6", "GAME_UE5_7",
-                "GAME_UE5_8", "GAME_UE5_9"
+                "GAME_UE5_4", "GAME_UE5_5"
             },
             SelectedIndex = 0
         };
@@ -233,8 +232,8 @@ public sealed class MainPage : ContentPage
                 var provider = new DefaultFileProvider(
                     _archiveDirectory,
                     SearchOption.TopDirectoryOnly,
-                    new VersionContainer(game),
-                    StringComparer.OrdinalIgnoreCase);
+                    true,
+                    new VersionContainer(game));
 
                 provider.Initialize();
                 return provider.Files.Keys
