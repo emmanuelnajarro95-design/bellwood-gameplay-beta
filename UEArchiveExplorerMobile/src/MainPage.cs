@@ -75,12 +75,12 @@ public sealed class MainPage : ContentPage
 
         var info = new Label
         {
-            Text = "Explora paquetes PAK e IoStore, localiza recursos y exporta modelos o texturas compatibles desde tu teléfono.",
+            Text = "Explora las carpetas del teléfono desde la propia app, importa archivos PAK e IoStore y exporta recursos compatibles.",
             FontSize = 13,
             TextColor = Color.FromArgb("#D4DDD2")
         };
 
-        var pickButton = MakeButton("IMPORTAR ARCHIVOS DEL JUEGO", "#78D95F", "#0A1408");
+        var pickButton = MakeButton("ABRIR EXPLORADOR DE ARCHIVOS", "#78D95F", "#0A1408");
         pickButton.Clicked += async (_, _) => await PickFilesAsync();
 
         _clearImportsButton = MakeButton("Vaciar archivos importados", "#263328");
@@ -347,24 +347,47 @@ public sealed class MainPage : ContentPage
     {
         if (_working) return;
 
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(30) && !Android.OS.Environment.IsExternalStorageManager)
+        {
+            var openSettings = await DisplayAlertAsync(
+                "Permiso para explorar el teléfono",
+                "Para mostrar tus carpetas y archivos dentro de esta app, Android necesita que concedas el permiso especial «Permitir administrar todos los archivos». La app solo copiará los archivos que selecciones. Android puede seguir bloqueando carpetas protegidas como Android/data y Android/obb.",
+                "Abrir ajustes", "Cancelar");
+
+            if (openSettings)
+            {
+                try
+                {
+                    var activity = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity;
+                    var intent = new Android.Content.Intent(Android.Provider.Settings.ActionManageAppAllFilesAccessPermission);
+                    intent.SetData(Android.Net.Uri.Parse($"package:{AppInfo.PackageName}"));
+                    activity?.StartActivity(intent);
+                }
+                catch (Exception ex)
+                {
+                    _statusLabel.Text = $"No se pudieron abrir los ajustes de almacenamiento: {ex.Message}";
+                }
+            }
+            return;
+        }
+#endif
+
         try
         {
-            var files = await FilePicker.Default.PickMultipleAsync(new PickOptions
-            {
-                PickerTitle = "Selecciona los archivos PAK / UTOC / UCAS y recursos relacionados"
-            });
-            if (files is null) return;
-            var selectedFiles = files.ToList();
-            if (selectedFiles.Count == 0) return;
+            var browser = new InternalFileBrowserPage();
+            await Navigation.PushModalAsync(browser);
+            var selectedPaths = await browser.SelectionTask;
+            if (selectedPaths is null || selectedPaths.Count == 0) return;
 
             Directory.CreateDirectory(_archiveDirectory);
             var copied = 0;
             var ignored = 0;
             long copiedBytes = 0;
 
-            foreach (var file in selectedFiles)
+            foreach (var sourcePath in selectedPaths)
             {
-                var safeName = Path.GetFileName(file.FileName);
+                var safeName = Path.GetFileName(sourcePath);
                 var extension = Path.GetExtension(safeName);
                 if (!SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
                 {
@@ -373,7 +396,9 @@ public sealed class MainPage : ContentPage
                 }
 
                 var destination = Path.Combine(_archiveDirectory, safeName);
-                await using var sourceStream = await file.OpenReadAsync();
+                await using var sourceStream = new FileStream(
+                    sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                    bufferSize: 1024 * 1024, useAsync: true);
                 await using var targetStream = new FileStream(
                     destination, FileMode.Create, FileAccess.Write, FileShare.None,
                     bufferSize: 1024 * 1024, useAsync: true);
