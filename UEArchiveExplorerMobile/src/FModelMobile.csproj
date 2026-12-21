@@ -8,8 +8,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UE Archive Explorer Mobile</ApplicationTitle>
     <ApplicationId>org.community.uearchiveexplorermobile</ApplicationId>
-    <ApplicationVersion>2</ApplicationVersion>
-    <ApplicationDisplayVersion>0.2.0-preview</ApplicationDisplayVersion>
+    <ApplicationVersion>3</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.0-preview</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
@@ -22,6 +22,12 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
     <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\\AppIcon\\appicon.svg" ForegroundFile="Resources\\AppIcon\\appiconfg.svg" Color="#0D120E" />
+    <MauiSplashScreen Include="Resources\\Splash\\splash.svg" Color="#0D120E" BaseSize="256,256" />
   </ItemGroup>
 
   <!-- CUE4Parse packages a Windows-only native helper. It must not be
