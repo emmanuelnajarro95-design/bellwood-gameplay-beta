@@ -345,7 +345,7 @@ public sealed class MainPage : ContentPage
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                return (provider, paths, submittedKeys, mappingFile is not null);
+                return (provider, paths, submittedKeys, hasMapping: mappingFile is not null);
             });
 
             _provider = result.provider;
@@ -353,7 +353,7 @@ public sealed class MainPage : ContentPage
                 _assetPaths.Add(path);
 
             _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0}";
-            var extra = result.mappingFile
+            var extra = result.hasMapping
                 ? " Mapa .usmap cargado."
                 : " Sin .usmap.";
             if (result.submittedKeys > 0) extra += $" Claves aceptadas: {result.submittedKeys}.";
