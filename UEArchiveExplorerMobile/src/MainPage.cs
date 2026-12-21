@@ -321,11 +321,21 @@ public sealed class MainPage : ContentPage
         try
         {
             Directory.CreateDirectory(_archiveDirectory);
-            var files = Directory.EnumerateFiles(_archiveDirectory).ToList();
+            var files = Directory.EnumerateFiles(_archiveDirectory, "*", SearchOption.AllDirectories).ToList();
             var size = files.Sum(path => new FileInfo(path).Length);
+            var typeSummary = files
+                .GroupBy(path =>
+                {
+                    var extension = Path.GetExtension(path).ToLowerInvariant();
+                    return string.IsNullOrEmpty(extension) ? "(sin extensión)" : extension;
+                })
+                .OrderByDescending(group => group.Count())
+                .Take(7)
+                .Select(group => $"{group.Key}: {group.Count()}")
+                .ToList();
             _importSummaryLabel.Text = files.Count == 0
                 ? "No hay archivos importados."
-                : $"Archivos guardados: {files.Count} · Tamaño: {FormatSize(size)}";
+                : $"Archivos guardados: {files.Count} · Tamaño: {FormatSize(size)}\n{string.Join(" · ", typeSummary)}";
             _clearImportsButton.IsEnabled = files.Count > 0 && !_working;
         }
         catch (Exception ex)
@@ -381,13 +391,28 @@ public sealed class MainPage : ContentPage
             if (selectedPaths is null || selectedPaths.Count == 0) return;
 
             Directory.CreateDirectory(_archiveDirectory);
+#if ANDROID
+            var sourceRoot = Path.GetFullPath(Android.OS.Environment.ExternalStorageDirectory?.AbsolutePath ?? "/storage/emulated/0");
+#else
+            var sourceRoot = Path.GetFullPath(FileSystem.AppDataDirectory);
+#endif
             var copied = 0;
             var ignored = 0;
             long copiedBytes = 0;
 
             foreach (var sourcePath in selectedPaths)
             {
-                var safeName = Path.GetFileName(sourcePath);
+                var fullSourcePath = Path.GetFullPath(sourcePath);
+                var relativePath = Path.GetRelativePath(sourceRoot, fullSourcePath);
+                if (Path.IsPathRooted(relativePath)
+                    || relativePath.Equals("..", StringComparison.Ordinal)
+                    || relativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                {
+                    ignored++;
+                    continue;
+                }
+
+                var safeName = Path.GetFileName(fullSourcePath);
                 var extension = Path.GetExtension(safeName);
                 if (!SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
                 {
@@ -395,9 +420,16 @@ public sealed class MainPage : ContentPage
                     continue;
                 }
 
-                var destination = Path.Combine(_archiveDirectory, safeName);
+                // Keep the original folder layout: IoStore sidecars (.utoc/.ucas)
+                // and files with equal names from different folders must not collide.
+                var destination = Path.Combine(_archiveDirectory, relativePath);
+                var destinationFolder = Path.GetDirectoryName(destination);
+                if (!string.IsNullOrWhiteSpace(destinationFolder))
+                    Directory.CreateDirectory(destinationFolder);
+
+                _statusLabel.Text = $"Copiando {safeName}…";
                 await using var sourceStream = new FileStream(
-                    sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                    fullSourcePath, FileMode.Open, FileAccess.Read, FileShare.Read,
                     bufferSize: 1024 * 1024, useAsync: true);
                 await using var targetStream = new FileStream(
                     destination, FileMode.Create, FileAccess.Write, FileShare.None,
@@ -420,7 +452,11 @@ public sealed class MainPage : ContentPage
             if (copied == 0)
                 await DisplayAlertAsync("Sin archivos compatibles", "No se importó ningún archivo de las extensiones admitidas.", "OK");
             else
+            {
                 _importSummaryLabel.Text += $" · Última importación: {FormatSize(copiedBytes)}";
+                _statusLabel.Text = "Archivos copiados. Iniciando el análisis de Unreal…";
+                await ScanArchivesAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -440,8 +476,8 @@ public sealed class MainPage : ContentPage
         try
         {
             if (Directory.Exists(_archiveDirectory))
-                foreach (var file in Directory.EnumerateFiles(_archiveDirectory))
-                    File.Delete(file);
+                Directory.Delete(_archiveDirectory, recursive: true);
+            Directory.CreateDirectory(_archiveDirectory);
 
             _provider = null;
             _assetPaths.Clear();
@@ -484,7 +520,7 @@ public sealed class MainPage : ContentPage
     private async Task ScanArchivesAsync()
     {
         if (_working) return;
-        if (!Directory.Exists(_archiveDirectory) || !Directory.EnumerateFiles(_archiveDirectory).Any())
+        if (!Directory.Exists(_archiveDirectory) || !Directory.EnumerateFiles(_archiveDirectory, "*", SearchOption.AllDirectories).Any())
         {
             _statusLabel.Text = "Primero importa los archivos del juego.";
             return;
@@ -529,21 +565,23 @@ public sealed class MainPage : ContentPage
 
                 var provider = new DefaultFileProvider(
                     _archiveDirectory,
-                    SearchOption.TopDirectoryOnly,
+                    SearchOption.AllDirectories,
                     new VersionContainer(game),
                     StringComparer.OrdinalIgnoreCase);
 
-                var mappingFile = Directory.EnumerateFiles(_archiveDirectory, "*.usmap").FirstOrDefault();
+                var mappingFile = Directory.EnumerateFiles(_archiveDirectory, "*.usmap", SearchOption.AllDirectories).FirstOrDefault();
                 if (mappingFile is not null)
                     provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFile);
 
                 provider.Initialize();
                 var submittedKeys = 0;
                 if (aesKey is not null)
-                {
                     submittedKeys = provider.SubmitKey(aesGuid, new FAesKey(aesKey));
-                    provider.PostMount();
-                }
+
+                // Initialize registers the PAK/IoStore readers; Mount is required
+                // to populate provider.Files for unencrypted containers too.
+                var mountedWithoutKey = provider.Mount();
+                provider.PostMount();
 
                 var paths = provider.Files.Values
                     .Where(x => x.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
@@ -553,19 +591,38 @@ public sealed class MainPage : ContentPage
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                return (provider, paths, submittedKeys, hasMapping: mappingFile is not null);
+                return (provider, paths, submittedKeys, mountedWithoutKey,
+                    hasMapping: mappingFile is not null, indexedFiles: provider.Files.Count);
             });
 
             _provider = result.provider;
             foreach (var path in result.paths) _assetPaths.Add(path);
 
-            _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0}";
+            var importedFiles = Directory.EnumerateFiles(_archiveDirectory, "*", SearchOption.AllDirectories).ToList();
+            var pakCount = importedFiles.Count(path => Path.GetExtension(path).Equals(".pak", StringComparison.OrdinalIgnoreCase));
+            var utocCount = importedFiles.Count(path => Path.GetExtension(path).Equals(".utoc", StringComparison.OrdinalIgnoreCase));
+            var ucasCount = importedFiles.Count(path => Path.GetExtension(path).Equals(".ucas", StringComparison.OrdinalIgnoreCase));
+            var loosePackageCount = importedFiles.Count(path =>
+                Path.GetExtension(path).Equals(".uasset", StringComparison.OrdinalIgnoreCase)
+                || Path.GetExtension(path).Equals(".umap", StringComparison.OrdinalIgnoreCase));
+            var mountedCount = result.submittedKeys + result.mountedWithoutKey;
+
+            _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0} · Archivos indexados: {result.indexedFiles:N0}";
             var extra = result.hasMapping ? " Mapa .usmap cargado." : " Sin .usmap.";
             if (result.submittedKeys > 0) extra += $" Claves aceptadas: {result.submittedKeys}.";
-            else if (aesKey is not null) extra += " La clave no desbloqueó ningún contenedor.";
-            _statusLabel.Text = _assetPaths.Count == 0
-                ? "No se detectaron paquetes .uasset/.umap. Revisa versión y archivos seleccionados."
-                : "Índice leído. Usa el buscador para filtrar los paquetes." + extra;
+            else if (aesKey is not null) extra += " La clave no desbloqueó contenedores con ese GUID.";
+
+            if (_assetPaths.Count == 0)
+            {
+                var guidance = result.indexedFiles == 0
+                    ? "No se montó ningún contenido. Si el juego cifra los contenedores, introduce una clave AES y su GUID válidos; también comprueba la versión de Unreal."
+                    : "El índice contiene archivos, pero no aparecen paquetes .uasset/.umap. Comprueba que importaste el conjunto completo y la versión de Unreal.";
+                _statusLabel.Text = $"Contenedores importados: {pakCount} PAK · {utocCount} UTOC · {ucasCount} UCAS · Paquetes sueltos: {loosePackageCount}. Montados: {mountedCount}. {guidance}";
+            }
+            else
+            {
+                _statusLabel.Text = $"Índice leído: {_assetPaths.Count:N0} paquetes · {pakCount} PAK · {utocCount} UTOC · {ucasCount} UCAS · {mountedCount} contenedores montados." + extra;
+            }
 
             _batchExportButton.IsEnabled = false;
         }
