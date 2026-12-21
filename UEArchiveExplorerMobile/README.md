@@ -1,43 +1,44 @@
 # UE Archive Explorer Mobile
 
-Aplicación Android independiente para explorar archivos de Unreal Engine 4 y 5. La interfaz está hecha con .NET MAUI y el análisis/exportación se apoya en CUE4Parse y CUE4Parse-Conversion.
+Herramienta Android para inspeccionar archivos de Unreal Engine 4 y 5 directamente desde el teléfono. Interfaz .NET MAUI; lectura y conversión mediante CUE4Parse y CUE4Parse-Conversion.
 
-## Funciones incluidas en la versión 0.2 preview
+## Versión 0.3.0 preview
 
-- Importar archivos relacionados: `.pak`, `.utoc`, `.ucas`, `.sig`, `.uasset`, `.umap`, `.uproject` y `.usmap`.
-- Elegir una versión de Unreal Engine (UE 4.27 y UE 5.0–5.6).
-- Cargar un mapa `.usmap` local antes de montar los archivos.
-- Campo opcional para una clave AES que el usuario ya tenga autorización para usar.
-- Montar el índice y buscar rutas de paquetes.
-- Abrir paquetes y enumerar sus objetos.
-- Inspeccionar propiedades/metadatos legibles de un objeto.
-- Exportar texturas compatibles a PNG.
-- Exportar mallas estáticas/esqueléticas compatibles a glTF 2.0 binario (GLB).
-- Exportar animaciones compatibles a UEFormat.
-- Mostrar una previsualización PNG y compartir archivos exportados.
-- Visor 3D Android experimental para geometría estática dentro de GLB, con rotación y zoom.
+### Incluido
+- Importación de archivos PAK, UTOC, UCAS, SIG, UASSET, UMAP, UEXP, UBULK, UPTNL, TFC, UPROJECT, USMAP, INI y archivos auxiliares admitidos.
+- Selector de versiones UE 4.27 y UE 5.0–5.6.
+- Soporte de un mapa .usmap importado.
+- Clave AES opcional y GUID del contenedor opcional.
+- Resumen de espacio usado y botones separados para vaciar importaciones y exportaciones.
+- Exploración del índice de paquetes y búsqueda por ruta.
+- Apertura de paquetes y lista de objetos/exports.
+- Inspección de propiedades públicas y metadatos disponibles.
+- Exportación individual y por lote (hasta 100 objetos compatibles por operación).
+- Texturas compatibles a PNG.
+- Mallas estáticas y esqueléticas compatibles a GLB.
+- Animaciones compatibles a UEFormat.
+- Vista previa PNG, compartir archivos y visor GLB Android.
+- Visor 3D con transformaciones de nodos, color base, texturas incrustadas, órbita y zoom.
+- Icono, pantalla inicial y una sola salida APK firmada en el workflow de GitHub Actions.
 
-## Límites conocidos
-
-- No se ha validado todavía con un archivo real del juego GALVÁN: la compatibilidad depende de la versión exacta, los contenedores y cómo estén cocinados los recursos.
-- El visor GLB es preliminar: muestra geometría, pero aún no presenta correctamente materiales/texturas, jerarquías completas, esqueletos ni reproducción de animaciones.
-- Las animaciones se exportan como UEFormat; todavía no hay reproductor de animaciones en la aplicación.
-- El campo AES usa una clave proporcionada por el usuario y un GUID por defecto; algunos juegos/archivos pueden exigir GUID de clave específicos o varias claves.
-- Los archivos protegidos necesitan claves válidas y autorizadas. La app no obtiene claves ni evita mecanismos de acceso.
-- La compresión Oodle en Android no está confirmada. Algunos paquetes pueden fallar aunque el índice se monte.
-- Los formatos, objetos o propiedades no compatibles se mostrarán como error de lectura/exportación.
-- Los archivos importados y exportados se guardan dentro del almacenamiento privado de la aplicación.
+## Límites actuales
+- La compatibilidad con GALVÁN no está confirmada hasta probar archivos reales del juego y su versión exacta de Unreal Engine.
+- Se admite una clave AES y un GUID por montaje. Algunos juegos pueden necesitar varias claves y GUID distintos.
+- El visor 3D está pensado para GLB con geometría estática. No reproduce animaciones ni poses del esqueleto; formatos especiales de malla pueden no mostrarse.
+- Las texturas externas de archivos glTF separados no se cargan en el visor; preferir GLB con texturas incrustadas.
+- La exportación de CUE4Parse depende de que el recurso esté soportado y de que se disponga de los archivos auxiliares necesarios.
+- Oodle en Android sigue sin estar validado. Un índice puede montarse y aun así algunos paquetes comprimidos no abrirse.
+- El listado visual se limita a 1,500 resultados por búsqueda; la exportación por lote tiene un límite de 100 objetos.
+- Los archivos se guardan en el almacenamiento privado de la app. Compartir el último archivo exportado permite enviarlo a otra app o gestor de archivos.
+- La compilación produce APK ARM64. El APK no es una versión publicada en Google Play.
 
 ## Compilar
-
-El workflow `.github/workflows/build-ue-archive-explorer.yml` genera un APK ARM64 mediante GitHub Actions. El workflow puede ejecutarse manualmente desde Actions o se activa al modificar esta carpeta.
+El workflow `.github/workflows/build-ue-archive-explorer.yml` genera el APK ARM64 firmado con GitHub Actions. Se ejecuta manualmente desde Actions o automáticamente cuando se cambia esta carpeta.
 
 ## Base técnica y licencias
+No es un port directo de FModel de escritorio. Es una app MAUI independiente que reutiliza la biblioteca CUE4Parse.
+- CUE4Parse: https://github.com/FabianFG/CUE4Parse (Apache-2.0).
+- FModel: https://github.com/4sval/FModel (GPL-3.0).
+- Snooper: https://github.com/FModel/Snooper.
 
-No es un port directo del FModel de escritorio (WPF). Es una aplicación Android independiente que reutiliza CUE4Parse como biblioteca de lectura y conversión.
-
-- CUE4Parse: https://github.com/FabianFG/CUE4Parse
-- FModel: https://github.com/4sval/FModel
-- Snooper: https://github.com/FModel/Snooper
-
-CUE4Parse usa Apache-2.0 y FModel GPL-3.0. Revisa las licencias de dependencias y activos antes de redistribuir. Utiliza únicamente archivos que tengas derecho a inspeccionar.
+Usa únicamente archivos que tengas derecho a inspeccionar y claves que estés autorizado a usar.
