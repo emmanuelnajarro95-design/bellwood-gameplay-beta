@@ -5,6 +5,7 @@ using CUE4Parse.Encryption.Aes;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Versions;
+using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Options;
@@ -528,6 +529,7 @@ public sealed class MainPage : ContentPage
 
         string? aesKey = null;
         FGuid aesGuid = default;
+        var aesGuidWasProvided = !string.IsNullOrWhiteSpace(_aesGuidEntry.Text);
         if (!string.IsNullOrWhiteSpace(_aesKeyEntry.Text))
         {
             try
@@ -542,7 +544,7 @@ public sealed class MainPage : ContentPage
                 return;
             }
         }
-        else if (!string.IsNullOrWhiteSpace(_aesGuidEntry.Text))
+        else if (aesGuidWasProvided)
         {
             _statusLabel.Text = "Escribe también la clave AES; el GUID solo no permite montar el contenedor.";
             return;
@@ -550,14 +552,14 @@ public sealed class MainPage : ContentPage
 
         _working = true;
         _scanButton.IsEnabled = false;
-        _statusLabel.Text = "Montando contenedores Unreal y leyendo el índice…";
+        _statusLabel.Text = "Analizando archivos y montando contenedores Unreal…";
         _assetPaths.Clear();
         _exports.Clear();
         _provider = null;
 
         try
         {
-            var engineName = _enginePicker.SelectedItem?.ToString() ?? "GAME_UE4_27";
+            var engineName = _enginePicker.SelectedItem?.ToString() ?? "GAME_UE5_3";
             var result = await Task.Run(() =>
             {
                 if (!Enum.TryParse<EGame>(engineName, out var game))
@@ -574,12 +576,27 @@ public sealed class MainPage : ContentPage
                     provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingFile);
 
                 provider.Initialize();
-                var submittedKeys = 0;
-                if (aesKey is not null)
-                    submittedKeys = provider.SubmitKey(aesGuid, new FAesKey(aesKey));
 
-                // Initialize registers the PAK/IoStore readers; Mount is required
-                // to populate provider.Files for unencrypted containers too.
+                // CUE4Parse exposes the encryption GUIDs discovered in the UTOC/PAK headers.
+                // When the user supplied one AES key but no GUID, use the sole discovered GUID
+                // rather than silently submitting the key against the all-zero GUID.
+                var discoveredGuids = provider.RequiredKeys.ToList();
+                var submittedKeys = 0;
+                var keyGuidUsed = (FGuid?)null;
+                if (aesKey is not null)
+                {
+                    if (!aesGuidWasProvided && discoveredGuids.Count == 1)
+                        aesGuid = discoveredGuids[0];
+
+                    if (aesGuidWasProvided || discoveredGuids.Count <= 1)
+                    {
+                        keyGuidUsed = aesGuid;
+                        submittedKeys = provider.SubmitKey(aesGuid, new FAesKey(aesKey));
+                    }
+                }
+
+                // Mount archives that are not encrypted (or that were unlocked by the
+                // supplied key), then let CUE4Parse validate mounted .ini metadata.
                 var mountedWithoutKey = provider.Mount();
                 provider.PostMount();
 
@@ -591,8 +608,76 @@ public sealed class MainPage : ContentPage
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                return (provider, paths, submittedKeys, mountedWithoutKey,
-                    hasMapping: mappingFile is not null, indexedFiles: provider.Files.Count);
+                var readers = provider.MountedVfs
+                    .Concat(provider.UnloadedVfs)
+                    .Select(reader =>
+                        $"{reader.Name} | {(reader.IsEncrypted ? "cifrado" : "sin cifrar")} | índice: {(reader.HasDirectoryIndex ? "sí" : "no")} | GUID: {reader.EncryptionKeyGuid}")
+                    .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                var remainingGuids = provider.RequiredKeys.Select(x => x.ToString()).ToList();
+                var fileSummary = Directory.EnumerateFiles(_archiveDirectory, "*", SearchOption.AllDirectories)
+                    .Select(path =>
+                    {
+                        var file = new FileInfo(path);
+                        var extension = file.Extension.ToLowerInvariant();
+                        return (extension is ".pak" or ".utoc" or ".ucas")
+                            ? $"{file.Name} — {FormatSize(file.Length)}"
+                            : null;
+                    })
+                    .Where(x => x is not null)
+                    .Cast<string>()
+                    .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                // RegisterVfs logs and skips malformed UTOCs internally. If no reader was
+                // registered, probe each UTOC directly so the app can show the actual error
+                // (for example, a missing UCAS companion or an unsupported/corrupt TOC).
+                var tocChecks = new List<string>();
+                if (readers.Count == 0)
+                {
+                    foreach (var tocPath in Directory.EnumerateFiles(_archiveDirectory, "*.utoc", SearchOption.AllDirectories))
+                    {
+                        try
+                        {
+                            using var probe = new IoStoreReader(
+                                new FileInfo(tocPath),
+                                versions: new VersionContainer(game));
+
+                            var companionPath = Path.ChangeExtension(tocPath, ".ucas");
+                            var companion = File.Exists(companionPath)
+                                ? $"UCAS localizado ({FormatSize(new FileInfo(companionPath).Length)})"
+                                : "NO SE ENCONTRÓ el UCAS compañero";
+
+                            tocChecks.Add(
+                                $"{Path.GetFileName(tocPath)}: cabecera leída; {companion}; " +
+                                $"cifrado: {(probe.IsEncrypted ? "sí" : "no")}; " +
+                                $"índice: {(probe.HasDirectoryIndex ? "sí" : "no")}; " +
+                                $"GUID: {probe.EncryptionKeyGuid}");
+                        }
+                        catch (Exception ex)
+                        {
+                            tocChecks.Add(
+                                $"{Path.GetFileName(tocPath)}: ERROR {ex.GetType().Name}: {ex.GetBaseException().Message}");
+                        }
+                    }
+                }
+
+                return (
+                    provider,
+                    paths,
+                    submittedKeys,
+                    mountedWithoutKey,
+                    hasMapping: mappingFile is not null,
+                    indexedFiles: provider.Files.Count,
+                    mountedReaders: provider.MountedVfs.Count,
+                    unloadedReaders: provider.UnloadedVfs.Count,
+                    discoveredGuids: discoveredGuids.Select(x => x.ToString()).ToList(),
+                    remainingGuids,
+                    keyGuidUsed: keyGuidUsed?.ToString(),
+                    readers,
+                    fileSummary,
+                    tocChecks);
             });
 
             _provider = result.provider;
@@ -605,30 +690,71 @@ public sealed class MainPage : ContentPage
             var loosePackageCount = importedFiles.Count(path =>
                 Path.GetExtension(path).Equals(".uasset", StringComparison.OrdinalIgnoreCase)
                 || Path.GetExtension(path).Equals(".umap", StringComparison.OrdinalIgnoreCase));
-            var mountedCount = result.submittedKeys + result.mountedWithoutKey;
 
-            _countLabel.Text = $"Paquetes detectados: {_assetPaths.Count:N0} · Archivos indexados: {result.indexedFiles:N0}";
-            var extra = result.hasMapping ? " Mapa .usmap cargado." : " Sin .usmap.";
-            if (result.submittedKeys > 0) extra += $" Claves aceptadas: {result.submittedKeys}.";
-            else if (aesKey is not null) extra += " La clave no desbloqueó contenedores con ese GUID.";
+            _countLabel.Text =
+                $"Paquetes detectados: {_assetPaths.Count:N0} · Archivos indexados: {result.indexedFiles:N0}";
+
+            var diagnostics = new List<string>
+            {
+                $"Archivos del contenedor: {pakCount} PAK · {utocCount} UTOC · {ucasCount} UCAS.",
+                $"Lectores registrados: {result.mountedReaders + result.unloadedReaders} · Montados: {result.mountedReaders} · Pendientes: {result.unloadedReaders}.",
+                $"Archivos sueltos UASSET/UMAP: {loosePackageCount}."
+            };
+
+            if (result.discoveredGuids.Count > 0)
+                diagnostics.Add("GUID AES detectados: " + string.Join(", ", result.discoveredGuids));
+            if (result.remainingGuids.Count > 0)
+                diagnostics.Add("GUID AES todavía bloqueados: " + string.Join(", ", result.remainingGuids));
+            if (result.keyGuidUsed is not null)
+                diagnostics.Add("GUID usado para la clave introducida: " + result.keyGuidUsed);
+            if (result.hasMapping)
+                diagnostics.Add("Mapa .usmap cargado.");
+            diagnostics.Add("Archivos encontrados:");
+            diagnostics.AddRange(result.fileSummary);
+            if (result.readers.Count > 0)
+            {
+                diagnostics.Add("Detalle de contenedores:");
+                diagnostics.AddRange(result.readers);
+            }
+            if (result.tocChecks.Count > 0)
+            {
+                diagnostics.Add("Prueba directa de UTOC:");
+                diagnostics.AddRange(result.tocChecks);
+            }
+
+            _detailLabel.Text = string.Join(Environment.NewLine, diagnostics);
 
             if (_assetPaths.Count == 0)
             {
-                var guidance = result.indexedFiles == 0
-                    ? "No se montó ningún contenido. Si el juego cifra los contenedores, introduce una clave AES y su GUID válidos; también comprueba la versión de Unreal."
-                    : "El índice contiene archivos, pero no aparecen paquetes .uasset/.umap. Comprueba que importaste el conjunto completo y la versión de Unreal.";
-                _statusLabel.Text = $"Contenedores importados: {pakCount} PAK · {utocCount} UTOC · {ucasCount} UCAS · Paquetes sueltos: {loosePackageCount}. Montados: {mountedCount}. {guidance}";
+                if (result.remainingGuids.Count > 0)
+                {
+                    _statusLabel.Text =
+                        "Se detectó contenido cifrado. Para leerlo se necesita una clave AES autorizada que corresponda a uno de los GUID mostrados en el diagnóstico.";
+                }
+                else if (result.mountedReaders + result.unloadedReaders == 0)
+                {
+                    _statusLabel.Text =
+                        "CUE4Parse no registró ningún contenedor. Revisa el diagnóstico: ahora muestra si el UTOC pudo abrir su UCAS compañero y qué error ocurrió.";
+                }
+                else
+                {
+                    _statusLabel.Text =
+                        $"Se registraron {result.mountedReaders + result.unloadedReaders} contenedor(es), pero el índice quedó vacío. Revisa el detalle de cifrado y del índice.";
+                }
             }
             else
             {
-                _statusLabel.Text = $"Índice leído: {_assetPaths.Count:N0} paquetes · {pakCount} PAK · {utocCount} UTOC · {ucasCount} UCAS · {mountedCount} contenedores montados." + extra;
+                _statusLabel.Text =
+                    $"Índice leído: {_assetPaths.Count:N0} paquetes · {result.mountedReaders} contenedor(es) montados." +
+                    (result.submittedKeys > 0 ? $" Claves aceptadas: {result.submittedKeys}." : "");
             }
 
             _batchExportButton.IsEnabled = false;
         }
         catch (Exception ex)
         {
-            _statusLabel.Text = $"No se pudo leer el índice: {ex.Message}";
+            _statusLabel.Text = $"No se pudo leer el índice: {ex.GetType().Name}: {ex.GetBaseException().Message}";
+            _detailLabel.Text = ex.ToString();
         }
         finally
         {
