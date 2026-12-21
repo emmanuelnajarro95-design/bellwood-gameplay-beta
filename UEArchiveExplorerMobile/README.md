@@ -2,10 +2,10 @@
 
 Herramienta Android para inspeccionar archivos de Unreal Engine 4 y 5 directamente desde el teléfono. Interfaz .NET MAUI; lectura y conversión mediante CUE4Parse y CUE4Parse-Conversion.
 
-## Versión 0.3.0 preview
+## Versión 0.5.0 preview
 
 ### Incluido
-- Importación de archivos PAK, UTOC, UCAS, SIG, UASSET, UMAP, UEXP, UBULK, UPTNL, TFC, UPROJECT, USMAP, INI y archivos auxiliares admitidos.
+- Explorador interno del teléfono con selección múltiple, filtro de formatos compatibles y accesos a carpetas comunes.\n- Importación que conserva las subcarpetas originales para evitar colisiones y mantener juntos los archivos PAK/IoStore relacionados.\n- Montaje explícito de contenedores sin cifrar y montaje de los contenedores para los que el usuario aporta una clave AES válida.\n- Diagnóstico de archivos importados, contenedores montados y paquetes indexados.\n- Importación de archivos PAK, UTOC, UCAS, SIG, UASSET, UMAP, UEXP, UBULK, UPTNL, TFC, UPROJECT, USMAP, INI y archivos auxiliares admitidos.
 - Selector de versiones UE 4.27 y UE 5.0–5.6.
 - Soporte de un mapa .usmap importado.
 - Clave AES opcional y GUID del contenedor opcional.
@@ -29,7 +29,7 @@ Herramienta Android para inspeccionar archivos de Unreal Engine 4 y 5 directamen
 - La exportación de CUE4Parse depende de que el recurso esté soportado y de que se disponga de los archivos auxiliares necesarios.
 - Oodle en Android sigue sin estar validado. Un índice puede montarse y aun así algunos paquetes comprimidos no abrirse.
 - El listado visual se limita a 1,500 resultados por búsqueda; la exportación por lote tiene un límite de 100 objetos.
-- Los archivos se guardan en el almacenamiento privado de la app. Compartir el último archivo exportado permite enviarlo a otra app o gestor de archivos.
+- Los archivos se guardan en el almacenamiento privado de la app, conservando su estructura de carpetas. Compartir el último archivo exportado permite enviarlo a otra app o gestor de archivos.
 - La compilación produce APK ARM64. El APK no es una versión publicada en Google Play.
 
 ## Compilar
