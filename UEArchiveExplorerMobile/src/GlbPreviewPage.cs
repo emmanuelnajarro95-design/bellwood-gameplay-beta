@@ -14,13 +14,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101510;col
 #bar{position:absolute;top:0;left:0;right:0;padding:12px;background:#192519dd;z-index:2;font-size:13px}
 #view{width:100%;height:100%;display:block;touch-action:none}
 #hint{position:absolute;bottom:12px;left:12px;right:12px;background:#192519dd;padding:10px;border-radius:10px;font-size:12px}
-#error{color:#ffb1a8}
+#error{color:#ffb1a8}\n#zoom{position:absolute;right:12px;top:62px;z-index:3;display:flex;gap:8px}\n#zoom button{width:42px;height:42px;border:0;border-radius:10px;background:#78D95F;color:#0A1408;font-size:22px;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="bar">VISOR 3D · GLB / geometría estática</div>
 <canvas id="view"></canvas>
-<div id="hint">Arrastra para girar · pellizca o usa la rueda para acercar · el visor inicial no reproduce esqueletos ni animaciones.</div>
+<div id="zoom"><button id="plus">+</button><button id="minus">−</button></div>\n<div id="hint">Arrastra para girar · usa + / − para acercar · este visor inicial muestra geometría estática, sin esqueletos ni animaciones.</div>
 <script>
 (() => {
  const b64 = "__GLB_BASE64__";
@@ -47,7 +47,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101510;col
    return s;
   };
   const vs = shader(gl.VERTEX_SHADER, `#version 300 es
-   in vec3 aPosition; in vec3 aNormal;
+   in vec3 aPosition;
    uniform float uX; uniform float uY; uniform float uScale; uniform vec3 uCenter;
    out float vLight;
    void main(){
@@ -64,7 +64,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101510;col
   const program=gl.createProgram(); gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program)||"No se pudo crear el visor.");
   gl.useProgram(program);
-  const loc={p:gl.getAttribLocation(program,"aPosition"),n:gl.getAttribLocation(program,"aNormal"),
+  const loc={p:gl.getAttribLocation(program,"aPosition"),
    x:gl.getUniformLocation(program,"uX"),y:gl.getUniformLocation(program,"uY"),
    s:gl.getUniformLocation(program,"uScale"),c:gl.getUniformLocation(program,"uCenter")};
   const readAccessor=(index, expected) => {
@@ -91,7 +91,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101510;col
    const normalIndex=prim.attributes.NORMAL;
    const normals=normalIndex===undefined?null:readAccessor(normalIndex,3);
    const inds=prim.indices===undefined?null:readAccessor(prim.indices,1);
-   primitives.push({pos,normals,inds,mode:prim.mode===undefined?4:prim.mode});
+   primitives.push({pos,inds,mode:prim.mode===undefined?4:prim.mode});
   }
   if(!primitives.length) throw new Error("No se encontró geometría de malla en el GLB.");
   const center=min.map((v,i)=>(v+max[i])*0.5);
@@ -102,7 +102,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101510;col
    let n=null;if(item.normals){n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,item.normals.data,gl.STATIC_DRAW);}
    let ix=null,itype=null,icount=0;
    if(item.inds){ix=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,item.inds.data,gl.STATIC_DRAW);icount=item.inds.data.length;itype={5121:gl.UNSIGNED_BYTE,5123:gl.UNSIGNED_SHORT,5125:gl.UNSIGNED_INT}[item.inds.component];}
-   return {p,n,ix,icount,itype,count:item.pos.count,mode:item.mode};
+   return {p,ix,icount,itype,count:item.pos.count,mode:item.mode};
   });
   let rx=-0.20,ry=0.65,zoom=1,drag=false,lx=0,ly=0;
   const canvas=document.getElementById("view");
