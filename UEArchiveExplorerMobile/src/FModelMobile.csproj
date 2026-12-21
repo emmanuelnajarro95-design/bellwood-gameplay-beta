@@ -8,8 +8,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UE Archive Explorer Mobile</ApplicationTitle>
     <ApplicationId>org.community.uearchiveexplorermobile</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1.0-prototype</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2.0-preview</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
@@ -20,12 +20,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
-    <PackageReference Include="CUE4Parse" Version="1.2.2" />
+    <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
+    <PackageReference Include="CUE4Parse-Conversion" Version="1.2.2.202612" />
   </ItemGroup>
 
-  <!-- CUE4Parse NuGet ships a Windows-native x64 DLL in lib/net8.0.
-       It is not a managed assembly and cannot be loaded by Android.
-       Keep the managed parser, but exclude this Windows binary from Android APK assembly processing. -->
+  <!-- CUE4Parse packages a Windows-only native helper. It must not be
+       passed to Android's managed assembly processor. -->
   <Target Name="RemoveWindowsCUE4ParseNativeFromAndroidPublish"
           AfterTargets="ComputeFilesToPublish"
           Condition="'$(TargetPlatformIdentifier)' == 'Android'">
