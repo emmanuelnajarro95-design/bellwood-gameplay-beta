@@ -1,7 +1,7 @@
-[assembly: Android.App.UsesPermission(Android.Manifest.Permission.ManageExternalStorage)]
-
 using Android.App;
 using Android.Content.PM;
+
+[assembly: Android.App.UsesPermission(Android.Manifest.Permission.ManageExternalStorage)]
 
 namespace UEArchiveExplorerMobile;
 
