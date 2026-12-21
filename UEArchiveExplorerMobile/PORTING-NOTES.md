@@ -1,29 +1,29 @@
-# Hoja de ruta y estado
+# Estado del port Android
 
-## Implementado en la preview 0.2
-- Importación de contenedores y paquetes Unreal desde el selector de Android.
-- Selección manual de UE 4.27 / UE 5.0–5.6.
-- Carga automática de un archivo `.usmap` importado.
-- Campo de clave AES proporcionada por el usuario (un GUID por defecto).
-- Lectura de índice y búsqueda por ruta.
-- Apertura de paquetes y listado de exports.
-- Inspección inicial de propiedades públicas.
-- Exportación mediante CUE4Parse-Conversion:
-  - Texturas compatibles a PNG.
-  - Mallas estáticas y esqueléticas compatibles a GLB.
-  - Animaciones compatibles a UEFormat.
-- Vista previa PNG y compartir archivos.
-- Visor WebGL2 experimental para geometría estática de GLB.
+## Implementado en la 0.3.0 preview
+- Importar contenedores, paquetes y archivos auxiliares Unreal.
+- Seleccionar UE 4.27 / UE 5.0–5.6.
+- Cargar un mapa .usmap y una clave AES con GUID opcional.
+- Listar y buscar paquetes detectados.
+- Abrir paquetes y listar exports.
+- Mostrar metadatos y propiedades públicas.
+- Exportar texturas a PNG y mallas compatibles a GLB.
+- Exportar animaciones compatibles a UEFormat.
+- Exportar un objeto o hasta 100 objetos compatibles de un paquete.
+- Limpiar importaciones y exportaciones desde la interfaz.
+- Previsualizar PNG, compartir resultados y abrir modelos GLB.
+- Visor estático con transformaciones de nodos, materiales sencillos, texturas incrustadas, rotación y zoom.
+- Branding de aplicación y workflow que conserva solo el APK firmado.
 
-## Próximos pasos
-1. Probar con contenedores reales de GALVÁN y confirmar UE version, cifrado, claves y códecs.
-2. Añadir configuración de GUID para varias claves AES.
-3. Mejorar memoria y rendimiento para archivos y modelos grandes.
-4. Renderizar materiales y texturas en el visor 3D.
-5. Añadir jerarquía de escena, transformaciones, esqueleto y controles de animación.
-6. Mejorar exportación por lotes, carpetas, progreso y recuperación de errores.
-7. Verificar Oodle en Android o implementar una ruta de compatibilidad legal/técnica.
-8. Añadir vista de metadatos y filtrado por clase (Texture, StaticMesh, SkeletalMesh, Animation, Material, etc.).
+## Pendiente para una versión estable
+1. Probar con archivos reales de GALVÁN: versión exacta, PAK/IoStore, mapas, claves, GUID y códecs.
+2. Admitir varias claves AES y GUIDs por proyecto.
+3. Confirmar y resolver la compresión Oodle en Android.
+4. Añadir vista de jerarquía/esqueleto y reproducción de animaciones.
+5. Ampliar soporte de materiales complejos, texturas externas, morph targets y formatos glTF especiales.
+6. Añadir cancelación y progreso detallado de exportaciones por lote.
+7. Probar modelos pesados y liberar memoria GPU al cerrar el visor.
+8. Validar el APK en teléfonos Android reales y documentar errores con archivos de ejemplo no protegidos.
 
-## Límites técnicos
-FModel de escritorio usa WPF y su visor no es reutilizable directamente en Android. Esta app tiene UI MAUI y un visor WebGL2 nuevo. No intenta saltarse cifrado: los contenedores protegidos requieren las claves válidas autorizadas por el usuario. Los formatos no compatibles pueden fallar en CUE4Parse o en los exportadores.
+## Restricciones
+FModel de escritorio usa WPF y su visor no se puede transportar directamente a Android. Esta app usa MAUI y un visor WebGL2 propio. No elimina cifrado ni busca claves: archivos protegidos requieren claves válidas proporcionadas por el usuario. La compatibilidad de Oodle y de determinados formatos depende de soporte nativo.
