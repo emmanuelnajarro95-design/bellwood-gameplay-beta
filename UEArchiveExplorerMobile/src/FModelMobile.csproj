@@ -22,4 +22,19 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
     <PackageReference Include="CUE4Parse" Version="1.2.2" />
   </ItemGroup>
+
+  <!-- CUE4Parse NuGet ships a Windows-native x64 DLL in lib/net8.0.
+       It is not a managed assembly and cannot be loaded by Android.
+       Keep the managed parser, but exclude this Windows binary from Android APK assembly processing. -->
+  <Target Name="RemoveWindowsCUE4ParseNativeFromAndroidPublish"
+          AfterTargets="ComputeFilesToPublish"
+          Condition="'$(TargetPlatformIdentifier)' == 'Android'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.Filename)' == 'CUE4Parse-Natives'
+                  and '%(ResolvedFileToPublish.Extension)' == '.dll'" />
+    </ItemGroup>
+    <Message Importance="high"
+             Text="Excluded Windows-only CUE4Parse-Natives.dll from Android publish inputs." />
+  </Target>
 </Project>
