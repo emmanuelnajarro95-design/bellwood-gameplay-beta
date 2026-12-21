@@ -1,25 +1,29 @@
-# Hoja de ruta
+# Hoja de ruta y estado
 
-## Fase 1 — Lector Android
-- Selector de archivos .pak, .utoc, .ucas, .sig, .uasset, .umap y .uproject.
-- Copia por streams al almacenamiento privado.
-- Selección de EGame.
-- Listado de rutas de paquetes.
+## Implementado en la preview 0.2
+- Importación de contenedores y paquetes Unreal desde el selector de Android.
+- Selección manual de UE 4.27 / UE 5.0–5.6.
+- Carga automática de un archivo `.usmap` importado.
+- Campo de clave AES proporcionada por el usuario (un GUID por defecto).
+- Lectura de índice y búsqueda por ruta.
+- Apertura de paquetes y listado de exports.
+- Inspección inicial de propiedades públicas.
+- Exportación mediante CUE4Parse-Conversion:
+  - Texturas compatibles a PNG.
+  - Mallas estáticas y esqueléticas compatibles a GLB.
+  - Animaciones compatibles a UEFormat.
+- Vista previa PNG y compartir archivos.
+- Visor WebGL2 experimental para geometría estática de GLB.
 
-## Fase 2 — Compatibilidad GALVÁN
-- Identificar la versión exacta de Unreal Engine.
-- Probar el conjunto PAK o IoStore (UTOC + UCAS).
-- Comprobar si los contenedores están cifrados y qué configuración de claves requiere el juego.
-- Verificar códecs de compresión en Android, especialmente Oodle.
+## Próximos pasos
+1. Probar con contenedores reales de GALVÁN y confirmar UE version, cifrado, claves y códecs.
+2. Añadir configuración de GUID para varias claves AES.
+3. Mejorar memoria y rendimiento para archivos y modelos grandes.
+4. Renderizar materiales y texturas en el visor 3D.
+5. Añadir jerarquía de escena, transformaciones, esqueleto y controles de animación.
+6. Mejorar exportación por lotes, carpetas, progreso y recuperación de errores.
+7. Verificar Oodle en Android o implementar una ruta de compatibilidad legal/técnica.
+8. Añadir vista de metadatos y filtrado por clase (Texture, StaticMesh, SkeletalMesh, Animation, Material, etc.).
 
-## Fase 3 — Inspección y exportación
-- Búsqueda de paquetes.
-- Metadatos y vista de objetos.
-- Exportación de mallas estáticas/esqueléticas, texturas y animaciones cuando el formato sea compatible.
-
-## Fase 4 — Visor 3D móvil
-- Sustituir Snooper/OpenGL 4.6 por un renderizador compatible con Android (OpenGL ES o Vulkan).
-- Órbita, zoom, desplazamiento, materiales, texturas, esqueleto y animaciones.
-
-## Restricción principal
-FModel de escritorio está configurado para Windows/WPF. CUE4Parse es la parte reutilizable como biblioteca .NET; la interfaz y el visor se tienen que sustituir para Android.
+## Límites técnicos
+FModel de escritorio usa WPF y su visor no es reutilizable directamente en Android. Esta app tiene UI MAUI y un visor WebGL2 nuevo. No intenta saltarse cifrado: los contenedores protegidos requieren las claves válidas autorizadas por el usuario. Los formatos no compatibles pueden fallar en CUE4Parse o en los exportadores.
