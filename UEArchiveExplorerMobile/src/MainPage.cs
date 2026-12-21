@@ -221,13 +221,6 @@ public sealed class MainPage : ContentPage
                 };
             })
         };
-        _exportList.SelectionChanged += (_, e) =>
-        {
-            _selectedExport = e.CurrentSelection.FirstOrDefault() as ExportRow;
-            _inspectButton.IsEnabled = _selectedExport is not null;
-            _exportButton.IsEnabled = _selectedExport is not null && IsExportable(_selectedExport.ClassName);
-        };
-
         _inspectButton = MakeButton("VER DETALLES DEL OBJETO", "#304634");
         _inspectButton.IsEnabled = false;
         _inspectButton.Clicked += async (_, _) => await InspectSelectedAsync();
@@ -235,6 +228,13 @@ public sealed class MainPage : ContentPage
         _exportButton = MakeButton("EXPORTAR OBJETO SELECCIONADO", "#3A4E38");
         _exportButton.IsEnabled = false;
         _exportButton.Clicked += async (_, _) => await ExportSelectedAsync();
+
+        _exportList.SelectionChanged += (_, e) =>
+        {
+            _selectedExport = e.CurrentSelection.FirstOrDefault() as ExportRow;
+            _inspectButton.IsEnabled = _selectedExport is not null;
+            _exportButton.IsEnabled = _selectedExport is not null && IsExportable(_selectedExport.ClassName);
+        };
 
         _batchExportButton = MakeButton("EXPORTAR TODOS LOS COMPATIBLES (MÁX. 100)", "#25475C");
         _batchExportButton.IsEnabled = false;
@@ -393,7 +393,7 @@ public sealed class MainPage : ContentPage
             _detailLabel.Text = "Vuelve a montar el índice después de importar archivos nuevos.";
             RefreshImportSummary();
             if (copied == 0)
-                await DisplayAlert("Sin archivos compatibles", "No se importó ningún archivo de las extensiones admitidas.", "OK");
+                await DisplayAlertAsync("Sin archivos compatibles", "No se importó ningún archivo de las extensiones admitidas.", "OK");
             else
                 _importSummaryLabel.Text += $" · Última importación: {FormatSize(copiedBytes)}";
         }
@@ -406,7 +406,7 @@ public sealed class MainPage : ContentPage
     private async Task ClearImportsAsync()
     {
         if (_working) return;
-        var confirm = await DisplayAlert(
+        var confirm = await DisplayAlertAsync(
             "Vaciar archivos importados",
             "Se eliminarán las copias guardadas dentro de esta app. Los archivos originales de tu teléfono no se borrarán.",
             "Vaciar", "Cancelar");
@@ -813,7 +813,7 @@ public sealed class MainPage : ContentPage
             return;
         }
 
-        var confirmed = await DisplayAlert(
+        var confirmed = await DisplayAlertAsync(
             "Exportación por lote",
             $"Se intentarán exportar {rows.Count} objetos compatibles, uno por uno. Algunos pueden fallar si necesitan datos auxiliares o formatos no soportados. ¿Continuar?",
             "Exportar", "Cancelar");
@@ -891,7 +891,7 @@ public sealed class MainPage : ContentPage
     private async Task ClearExportsAsync()
     {
         if (_working) return;
-        var confirm = await DisplayAlert(
+        var confirm = await DisplayAlertAsync(
             "Vaciar exportaciones",
             "Se eliminarán únicamente los archivos exportados dentro de esta app.",
             "Vaciar", "Cancelar");
