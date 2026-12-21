@@ -104,7 +104,22 @@ jobs:
           --output artifacts
 
       - name: Verify APK
-        run: test -s artifacts/*.apk
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(artifacts/*.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "No APK file was generated." >&2
+            exit 1
+          fi
+          for apk in "${apks[@]}"; do
+            if [[ ! -s "$apk" ]]; then
+              echo "APK is empty: $apk" >&2
+              exit 1
+            fi
+            echo "Verified APK: $apk"
+            ls -lh "$apk"
+          done
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
