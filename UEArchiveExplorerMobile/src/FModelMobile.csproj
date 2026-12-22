@@ -8,8 +8,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UE Archive Explorer Mobile</ApplicationTitle>
     <ApplicationId>org.community.uearchiveexplorermobile</ApplicationId>
-    <ApplicationVersion>8</ApplicationVersion>
-    <ApplicationDisplayVersion>0.8.0-autonomous-research</ApplicationDisplayVersion>
+    <ApplicationVersion>9</ApplicationVersion>
+    <ApplicationDisplayVersion>0.8.1-zip-import</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
