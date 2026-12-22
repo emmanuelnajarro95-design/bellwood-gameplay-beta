@@ -84,6 +84,9 @@ public sealed class MainPage : ContentPage
         var pickButton = MakeButton("ABRIR EXPLORADOR DE ARCHIVOS", "#78D95F", "#0A1408");
         pickButton.Clicked += async (_, _) => await PickFilesAsync();
 
+        var localShareButton = MakeButton("COMPARTIR ARCHIVO GRANDE POR WI-FI", "#25475C");
+        localShareButton.Clicked += async (_, _) => await Navigation.PushAsync(new LocalSharePage());
+
         _clearImportsButton = MakeButton("Vaciar archivos importados", "#263328");
         _clearImportsButton.Clicked += async (_, _) => await ClearImportsAsync();
 
@@ -281,7 +284,7 @@ public sealed class MainPage : ContentPage
                 Spacing = 10,
                 Children =
                 {
-                    heading, subtitle, info, pickButton, _clearImportsButton, _importSummaryLabel,
+                    heading, subtitle, info, pickButton, localShareButton, _clearImportsButton, _importSummaryLabel,
                     SectionLabel("CONFIGURACIÓN DE UNREAL"),
                     _enginePicker, _aesKeyEntry, _aesGuidEntry, _scanButton,
                     _statusLabel, _countLabel, _searchBar, _assetList,

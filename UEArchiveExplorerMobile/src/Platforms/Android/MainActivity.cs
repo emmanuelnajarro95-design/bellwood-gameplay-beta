@@ -1,6 +1,10 @@
 using Android.App;
 using Android.Content.PM;
 
+[assembly: Android.App.UsesPermission(Android.Manifest.Permission.Internet)]
+[assembly: Android.App.UsesPermission(Android.Manifest.Permission.AccessNetworkState)]
+[assembly: Android.App.UsesPermission(Android.Manifest.Permission.AccessWifiState)]
+
 [assembly: Android.App.UsesPermission(Android.Manifest.Permission.ManageExternalStorage)]
 
 namespace UEArchiveExplorerMobile;
