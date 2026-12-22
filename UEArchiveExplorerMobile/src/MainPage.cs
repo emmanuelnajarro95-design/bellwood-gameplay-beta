@@ -40,6 +40,7 @@ public sealed class MainPage : ContentPage
     private readonly Button _inspectButton;
     private readonly Button _exportButton;
     private readonly Button _batchExportButton;
+    private readonly Button _researchButton;
     private readonly Button _previewButton;
     private readonly Button _shareButton;
     private readonly Button _clearImportsButton;
@@ -244,6 +245,10 @@ public sealed class MainPage : ContentPage
         _batchExportButton.IsEnabled = false;
         _batchExportButton.Clicked += async (_, _) => await ExportCompatibleAsync();
 
+        _researchButton = MakeButton("INVESTIGADOR AUTÓNOMO · ANALIZAR TODO", "#456137");
+        _researchButton.IsEnabled = false;
+        _researchButton.Clicked += async (_, _) => await OpenAutonomousResearchAsync();
+
         _detailLabel = new Label
         {
             Text = "Los detalles y resultados de exportación aparecerán aquí.",
@@ -289,7 +294,7 @@ public sealed class MainPage : ContentPage
                     _enginePicker, _aesKeyEntry, _aesGuidEntry, _scanButton,
                     _statusLabel, _countLabel, _searchBar, _assetList,
                     SectionLabel("OBJETOS DEL PAQUETE"),
-                    _exportList, _inspectButton, _detailLabel, _exportButton, _batchExportButton,
+                    _exportList, _inspectButton, _detailLabel, _exportButton, _batchExportButton, _researchButton,
                     SectionLabel("VISTA PREVIA Y ARCHIVOS"),
                     _texturePreview, _previewButton, _shareButton, _clearExportsButton, footer
                 }
@@ -341,6 +346,7 @@ public sealed class MainPage : ContentPage
                 ? "No hay archivos importados."
                 : $"Archivos guardados: {files.Count} · Tamaño: {FormatSize(size)}\n{string.Join(" · ", typeSummary)}";
             _clearImportsButton.IsEnabled = files.Count > 0 && !_working;
+            _researchButton.IsEnabled = files.Count > 0 && !_working;
         }
         catch (Exception ex)
         {
@@ -765,6 +771,25 @@ public sealed class MainPage : ContentPage
             _scanButton.IsEnabled = true;
             RefreshImportSummary();
         }
+    }
+
+    private async Task OpenAutonomousResearchAsync()
+    {
+        if (_working) return;
+        if (!Directory.Exists(_archiveDirectory)
+            || !Directory.EnumerateFiles(_archiveDirectory, "*", SearchOption.AllDirectories).Any())
+        {
+            _statusLabel.Text = "Primero importa los archivos del juego.";
+            return;
+        }
+
+        var page = new AutonomousResearchPage(
+            _provider,
+            _archiveDirectory,
+            _exportDirectory,
+            _enginePicker.SelectedItem?.ToString() ?? "GAME_UE4_27",
+            _detailLabel.Text);
+        await Navigation.PushAsync(page);
     }
 
     private void ApplyAssetFilter()
