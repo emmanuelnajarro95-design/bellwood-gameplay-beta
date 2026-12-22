@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO.Compression;
 using System.Reflection;
 using CUE4Parse.FileProvider;
 using CUE4Parse.Encryption.Aes;
@@ -18,7 +19,7 @@ public sealed class MainPage : ContentPage
     [
         ".pak", ".utoc", ".ucas", ".sig", ".uasset", ".umap", ".uexp",
         ".ubulk", ".uptnl", ".tfc", ".uproject", ".uplugin", ".usmap",
-        ".ini", ".locres", ".locmeta", ".bin"
+        ".ini", ".locres", ".locmeta", ".bin", ".zip"
     ];
 
     private readonly string _archiveDirectory = Path.Combine(FileSystem.AppDataDirectory, "archives");
@@ -447,6 +448,14 @@ public sealed class MainPage : ContentPage
                 await sourceStream.CopyToAsync(targetStream);
                 copiedBytes += targetStream.Length;
                 copied++;
+
+                if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    _statusLabel.Text = $"Extrayendo archivos Unreal de {safeName}…";
+                    var extracted = await ExtractSupportedFilesFromZipAsync(destination);
+                    copied += extracted.Count;
+                    copiedBytes += extracted.Bytes;
+                }
             }
 
             _provider = null;
@@ -472,6 +481,59 @@ public sealed class MainPage : ContentPage
         {
             _statusLabel.Text = $"No se pudieron importar los archivos: {ex.Message}";
         }
+    }
+
+
+    private async Task<(int Count, long Bytes)> ExtractSupportedFilesFromZipAsync(string zipPath)
+    {
+        const int maxEntries = 20000;
+        const long maxExtractedBytes = 8L * 1024 * 1024 * 1024;
+        var destinationRoot = Path.Combine(_archiveDirectory, "ZIP_" + Path.GetFileNameWithoutExtension(zipPath));
+        Directory.CreateDirectory(destinationRoot);
+
+        var count = 0;
+        long totalBytes = 0;
+        using var archive = ZipFile.OpenRead(zipPath);
+        if (archive.Entries.Count > maxEntries)
+            throw new InvalidOperationException($"El ZIP contiene demasiadas entradas ({archive.Entries.Count}). Límite: {maxEntries}.");
+
+        foreach (var entry in archive.Entries)
+        {
+            if (string.IsNullOrEmpty(entry.Name)) continue;
+            var extension = Path.GetExtension(entry.Name);
+            if (!SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase)
+                || extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar)
+                                         .Replace('\\', Path.DirectorySeparatorChar);
+            if (Path.IsPathRooted(relative)
+                || relative.Split(Path.DirectorySeparatorChar).Any(part => part == ".."))
+                continue;
+
+            if (entry.Length < 0 || totalBytes + entry.Length > maxExtractedBytes)
+                throw new InvalidOperationException("El contenido del ZIP supera el límite seguro de extracción de 8 GB.");
+
+            var outputPath = Path.GetFullPath(Path.Combine(destinationRoot, relative));
+            var rootPath = Path.GetFullPath(destinationRoot)
+                               .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!outputPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var folder = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+
+            _statusLabel.Text = $"Extrayendo {Path.GetFileName(entry.FullName)}…";
+            await using var input = entry.Open();
+            await using var output = new FileStream(
+                outputPath, FileMode.Create, FileAccess.Write, FileShare.None,
+                bufferSize: 1024 * 1024, useAsync: true);
+            await input.CopyToAsync(output);
+            totalBytes += output.Length;
+            count++;
+        }
+
+        return (count, totalBytes);
     }
 
     private async Task ClearImportsAsync()
