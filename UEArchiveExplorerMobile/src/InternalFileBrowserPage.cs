@@ -53,7 +53,7 @@ public sealed class InternalFileBrowserPage : ContentPage
     {
         ".pak", ".utoc", ".ucas", ".sig", ".uasset", ".umap", ".uexp",
         ".ubulk", ".uptnl", ".tfc", ".uproject", ".uplugin", ".usmap",
-        ".ini", ".locres", ".locmeta", ".bin"
+        ".ini", ".locres", ".locmeta", ".bin", ".zip"
     };
 
     private readonly string _rootDirectory;
@@ -394,7 +394,7 @@ public sealed class InternalFileBrowserPage : ContentPage
 
         if (!entry.IsSupported)
         {
-            await DisplayAlertAsync("Archivo no compatible", "Este tipo de archivo no se puede importar en la app. Los archivos Unreal admitidos incluyen .pak, .utoc, .ucas, .uasset, .umap y sus recursos relacionados.", "OK");
+            await DisplayAlertAsync("Archivo no compatible", "Este tipo de archivo no se puede importar en la app. Se admiten .pak, .utoc, .ucas, .uasset, .umap, recursos relacionados y archivos .zip estándar que los contengan.", "OK");
             return;
         }
 
