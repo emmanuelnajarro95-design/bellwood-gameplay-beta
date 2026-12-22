@@ -141,9 +141,17 @@ public sealed class LocalSharePage : ContentPage
 
             StopServer();
             _selectedFile = picked;
-            var sizeText = picked.FileSize is long bytes
-                ? FormatSize(bytes)
-                : "tamaño no informado por Android";
+            var sizeText = "tamaño no disponible";
+            try
+            {
+                await using var previewStream = await picked.OpenReadAsync();
+                if (previewStream.CanSeek)
+                    sizeText = FormatSize(previewStream.Length);
+            }
+            catch
+            {
+                // The file can still be served even if its size is not reported.
+            }
             _fileLabel.Text = $"{picked.FileName}\n{sizeText}";
             _statusLabel.Text = "Archivo seleccionado. El servidor aún está detenido.";
             _startButton.IsEnabled = true;
@@ -196,11 +204,18 @@ public sealed class LocalSharePage : ContentPage
             return;
         }
 
-        _listener = listener;
-        _serverCancellation = new CancellationTokenSource();
-        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        var activeListener = listener;
+        var selectedFile = _selectedFile;
+        if (activeListener is null || selectedFile is null)
+            return;
 
-        var urls = addresses.Select(address => $"http://{address}:{selectedPort}/file/{_token}").ToList();
+        var serverCancellation = new CancellationTokenSource();
+        var accessToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        _listener = activeListener;
+        _serverCancellation = serverCancellation;
+        _token = accessToken;
+
+        var urls = addresses.Select(address => $"http://{address}:{selectedPort}/file/{accessToken}").ToList();
         _firstUrl = urls[0];
         _urlLabel.Text = "Enlace(s) de descarga:\n" + string.Join("\n", urls);
         _statusLabel.Text = "Servidor activo. El teléfono debe permanecer conectado a esta Wi-Fi y con esta pantalla abierta.";
@@ -208,7 +223,7 @@ public sealed class LocalSharePage : ContentPage
         _stopButton.IsEnabled = true;
         _startButton.IsEnabled = false;
 
-        _ = Task.Run(() => AcceptLoopAsync(listener, _selectedFile, _token, _serverCancellation.Token));
+        _ = Task.Run(() => AcceptLoopAsync(activeListener, selectedFile, accessToken, serverCancellation.Token));
     }
 
     private async Task AcceptLoopAsync(
@@ -276,10 +291,10 @@ public sealed class LocalSharePage : ContentPage
                 }
 
                 await using var input = await file.OpenReadAsync();
-                var length = file.FileSize;
+                long? length = null;
                 if (input.CanSeek)
                 {
-                    length ??= input.Length;
+                    length = input.Length;
                     input.Position = 0;
                 }
 
