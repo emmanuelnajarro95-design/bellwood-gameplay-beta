@@ -2,6 +2,15 @@ name: Ben 10 Alien Genesis Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - galvan-unity-rebuild
+    paths:
+      - '.github/workflows/build-android.yml'
+      - 'BellwoodBetaUnity/Assets/Ben10/Editor/**'
+      - 'BellwoodBetaUnity/Assets/Ben10/Scripts/**'
+      - 'BellwoodBetaUnity/Packages/manifest.json'
+      - 'BellwoodBetaUnity/ProjectSettings/ProjectVersion.txt'
 
 permissions:
   contents: read
