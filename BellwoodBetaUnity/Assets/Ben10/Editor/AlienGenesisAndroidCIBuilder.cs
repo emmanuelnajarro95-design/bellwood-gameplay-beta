@@ -2,7 +2,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -42,7 +41,7 @@ namespace AlienGenesis.EditorTools
                     throw new BuildFailedException("Required project asset is missing: " + path);
 
             string json = File.ReadAllText("Assets/Ben10/Map/materials.json");
-            MaterialEntry[] entries = JsonUtility.FromJson<MaterialEntries>("{\\"items\\":" + json + "}").items;
+            MaterialEntry[] entries = JsonUtility.FromJson<MaterialEntries>("{\"items\":" + json + "}").items;
             if (entries == null || entries.Length == 0)
                 throw new BuildFailedException("Map materials.json is empty or invalid.");
 
