@@ -5,6 +5,7 @@ on:
     branches:
       - ben10-import
     paths:
+      - '.github/workflows/import-ben10-zip.yml'
       - 'Ben10_AlienGenesis.zip'
       - 'Ben10_AlienGenesis.zip.part*'
       - 'Ben10_Unity_Beta1.zip'
@@ -22,14 +23,14 @@ jobs:
           ref: ben10-import
           fetch-depth: 0
 
-      - name: Reassemble, validate ZIP and replace Unity project
+      - name: Reassemble and validate Unity project archive
         shell: bash
         run: |
           set -euo pipefail
 
           if [[ -s Ben10_AlienGenesis.zip.part01 && -s Ben10_AlienGenesis.zip.part02 ]]; then
-            cat Ben10_AlienGenesis.zip.part01 Ben10_AlienGenesis.zip.part02 > Ben10_AlienGenesis.zip
-            ZIP_FILE="Ben10_AlienGenesis.zip"
+            cat Ben10_AlienGenesis.zip.part01 Ben10_AlienGenesis.zip.part02 > /tmp/Ben10_AlienGenesis.zip
+            ZIP_FILE="/tmp/Ben10_AlienGenesis.zip"
             PROJECT_DIR="Ben10_AlienGenesis"
           elif [[ -s Ben10_AlienGenesis.zip ]]; then
             ZIP_FILE="Ben10_AlienGenesis.zip"
@@ -51,14 +52,20 @@ jobs:
           test -s "$SOURCE/ProjectSettings/ProjectVersion.txt"
           test -s "$SOURCE/Packages/manifest.json"
           test -d "$SOURCE/Assets"
+          echo "Unity project version:"
+          cat "$SOURCE/ProjectSettings/ProjectVersion.txt"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Start from the latest destination branch to avoid non-fast-forward pushes.
+          git fetch origin galvan-unity-rebuild
+          git checkout -B galvan-unity-rebuild origin/galvan-unity-rebuild
 
           rm -rf BellwoodBetaUnity
           mkdir -p BellwoodBetaUnity
           cp -a "$SOURCE/." BellwoodBetaUnity/
 
-          rm -f Ben10_AlienGenesis.zip Ben10_AlienGenesis.zip.part01 Ben10_AlienGenesis.zip.part02 Ben10_Unity_Beta1.zip
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- BellwoodBetaUnity
           git commit -m "Replace GALVAN project with Ben 10 Alien Genesis"
           git push origin HEAD:refs/heads/galvan-unity-rebuild
