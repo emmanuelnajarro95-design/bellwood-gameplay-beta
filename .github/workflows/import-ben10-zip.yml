@@ -6,6 +6,7 @@ on:
       - ben10-import
     paths:
       - 'Ben10_AlienGenesis.zip'
+      - 'Ben10_AlienGenesis.zip.part*'
       - 'Ben10_Unity_Beta1.zip'
 
 permissions:
@@ -21,19 +22,23 @@ jobs:
           ref: ben10-import
           fetch-depth: 0
 
-      - name: Validate ZIP and replace Unity project folder
+      - name: Reassemble, validate ZIP and replace Unity project
         shell: bash
         run: |
           set -euo pipefail
 
-          if [[ -s Ben10_AlienGenesis.zip ]]; then
+          if [[ -s Ben10_AlienGenesis.zip.part01 && -s Ben10_AlienGenesis.zip.part02 && -s Ben10_AlienGenesis.zip.part03 ]]; then
+            cat Ben10_AlienGenesis.zip.part01 Ben10_AlienGenesis.zip.part02 Ben10_AlienGenesis.zip.part03 > Ben10_AlienGenesis.zip
+            ZIP_FILE="Ben10_AlienGenesis.zip"
+            PROJECT_DIR="Ben10_AlienGenesis"
+          elif [[ -s Ben10_AlienGenesis.zip ]]; then
             ZIP_FILE="Ben10_AlienGenesis.zip"
             PROJECT_DIR="Ben10_AlienGenesis"
           elif [[ -s Ben10_Unity_Beta1.zip ]]; then
             ZIP_FILE="Ben10_Unity_Beta1.zip"
             PROJECT_DIR="Ben10_Unity"
           else
-            echo "::error::No se encontró el ZIP del proyecto."
+            echo "::error::Faltan el ZIP o las tres partes de AlienGenesis."
             exit 1
           fi
 
@@ -51,7 +56,7 @@ jobs:
           mkdir -p BellwoodBetaUnity
           cp -a "$SOURCE/." BellwoodBetaUnity/
 
-          rm -f Ben10_AlienGenesis.zip Ben10_Unity_Beta1.zip
+          rm -f Ben10_AlienGenesis.zip Ben10_AlienGenesis.zip.part01 Ben10_AlienGenesis.zip.part02 Ben10_AlienGenesis.zip.part03 Ben10_Unity_Beta1.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
