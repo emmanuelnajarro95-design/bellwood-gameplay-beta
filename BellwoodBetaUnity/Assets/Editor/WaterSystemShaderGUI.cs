@@ -28,7 +28,7 @@ public sealed class WaterSystemShaderGUI : ShaderGUI
         EditorGUILayout.LabelField(volume?"WATER / CLOSED VOLUME":"WATER / PLANE SURFACE",EditorStyles.boldLabel);
         EditorGUILayout.LabelField("Four identities • shared modular water system",EditorStyles.miniLabel);
         EditorGUILayout.Space(8);
-        foreach(var group in properties.Where(p=>(p.propertyFlags&ShaderPropertyFlags.HideInInspector)==0).Where(p=>volume||!p.name.StartsWith("_Volume_")).GroupBy(p=>Category(p.name)))
+        foreach(var group in properties.Where(p=>(p.flags&MaterialProperty.PropFlags.HideInInspector)==0).Where(p=>volume||!p.name.StartsWith("_Volume_")).GroupBy(p=>Category(p.name)))
         {
             if(!expanded.ContainsKey(group.Key))expanded[group.Key]=true;
             expanded[group.Key]=EditorGUILayout.BeginFoldoutHeaderGroup(expanded[group.Key],group.Key);
@@ -55,3 +55,4 @@ public sealed class WaterSystemShaderGUI : ShaderGUI
         editor.EnableInstancingField();
     }
 }
+
