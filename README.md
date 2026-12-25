@@ -41,7 +41,7 @@ La vía solicitada es **Unity Dashboard → Build Automation**, no GitHub Action
 - Unity: `6000.0.58f2`
 - Pre-Export Method: `AlienGenesis.EditorTools.GalvanUnityCloudBuild.PreExport`
 
-El método de preparación está en `Assets/Ben10/Editor/GalvanUnityCloudBuild.cs`. La configuración inicial del repositorio y del target todavía debe completarse en Unity Dashboard. Los pasos exactos están en [CLOUD_BUILD.md](CLOUD_BUILD.md).
+El método de preparación está en `Assets/Editor/GalvanUnityCloudBuild.cs`. La configuración inicial del repositorio y del target todavía debe completarse en Unity Dashboard. Los pasos exactos están en [CLOUD_BUILD.md](CLOUD_BUILD.md).
 
 No se afirma que haya un APK hasta que Build Automation termine correctamente y el archivo esté disponible en Artifacts.
 
