@@ -6,11 +6,11 @@ Este proyecto es una reconstrucción fan-made basada en referencias públicas y 
 
 ## Base técnica
 
-- Unity Editor: **2022.3.62f1**
-- Plataforma: Android, APK
-- Arquitectura: ARM64
-- Render pipeline actual: Built-in (todavía no se ha migrado a URP)
-- Proyecto Unity: `BellwoodBetaUnity/`
+- Unity Editor: **6000.0.58f2** (confirmado en `ProjectSettings/ProjectVersion.txt`)
+- Plataforma objetivo: Android, APK
+- Arquitectura y backend configurados por el hook de Unity Build Automation: ARM64 + IL2CPP
+- Proyecto Unity dentro del repositorio: `BellwoodBetaUnity/`
+- Renderizado: la preparación del proyecto genera y configura URP.
 
 ## Primera base jugable
 
@@ -21,7 +21,7 @@ Este proyecto es una reconstrucción fan-made basada en referencias públicas y 
 - Escena urbana de bloque inicial, generada desde Editor.
 - Selector del Omnitrix preparado para cargar prefabs de alienígenas desde `Assets/Resources/AlienForms/`.
 
-## Lo que falta
+## Lo que falta en el juego
 
 - Modelos definitivos de Ben y los alienígenas, con rigs y animaciones.
 - Mapa fiel de Bellwood y sus interiores.
@@ -31,18 +31,20 @@ Este proyecto es una reconstrucción fan-made basada en referencias públicas y 
 
 El selector del Omnitrix es un sistema de integración: hasta que se incorporen los prefabs de alienígenas, las ranuras informan que falta el modelo y no simulan una transformación final.
 
-## Preparar una compilación APK
+## Compilar en Unity Cloud
 
-El workflow está en `.github/workflows/build-android.yml` y genera `GalvanRebuild.apk` como artefacto de GitHub Actions.
+La vía solicitada es **Unity Dashboard → Build Automation**, no GitHub Actions.
 
-1. En GitHub, abre **Settings → Secrets and variables → Actions**.
-2. Configura `UNITY_LICENSE`, `UNITY_EMAIL` y `UNITY_PASSWORD` siguiendo el procedimiento de GameCI para la licencia de Unity.
-3. Nunca pegues esos datos en el chat ni los guardes como archivos dentro del repositorio.
-4. Abre **Actions → GALVAN Android APK → Run workflow** y selecciona la rama `galvan-unity-rebuild`.
-5. Al terminar correctamente, descarga `GALVAN-Android-APK` desde Artifacts.
+- Rama: `galvan-unity-rebuild`
+- Project subfolder path en el target: `BellwoodBetaUnity`
+- Target: Android APK
+- Unity: `6000.0.58f2`
+- Pre-Export Method: `AlienGenesis.EditorTools.GalvanUnityCloudBuild.PreExport`
 
-Si esos secretos todavía no están configurados, la compilación se detendrá antes de iniciar Unity. No se afirma que exista un APK hasta que Actions termine correctamente.
+El método de preparación está en `Assets/Ben10/Editor/GalvanUnityCloudBuild.cs`. La configuración inicial del repositorio y del target todavía debe completarse en Unity Dashboard. Los pasos exactos están en [CLOUD_BUILD.md](CLOUD_BUILD.md).
 
-## Privacidad
+No se afirma que haya un APK hasta que Build Automation termine correctamente y el archivo esté disponible en Artifacts.
 
-El repositorio de GitHub está configurado actualmente como **público**. No se deben subir contraseñas, licencias, tokens ni material del que no tengas permiso de distribución.
+## Privacidad y derechos
+
+El repositorio de GitHub está configurado actualmente como **público**. No subas contraseñas, licencias, tokens ni archivos de firma. Consulta `Assets/Ben10/Licenses` y los créditos del juego; Ben 10 y sus personajes pertenecen a sus titulares de derechos. No publiques ni vendas el prototipo ni materiales de terceros sin permiso.
