@@ -1,38 +1,65 @@
-# Compilación Android — GALVAN Rebuild
+# Compilación Android — GALVAN con Unity Build Automation
 
-## Ruta configurada: GitHub Actions + GameCI
+**Este es el flujo solicitado: Unity Dashboard → Build Automation. No uses GitHub Actions para esta compilación.**
 
-El proyecto Unity está en `BellwoodBetaUnity/` y usa Unity **2022.3.62f1**. El workflow de la rama `galvan-unity-rebuild` es:
+## Proyecto que debe compilarse
 
-`.github/workflows/build-android.yml`
+- Repositorio: https://github.com/emmanuelnajarro95-design/bellwood-gameplay-beta
+- Rama: `galvan-unity-rebuild`
+- Carpeta raíz del proyecto Unity dentro de esa rama: `BellwoodBetaUnity/`
+- Versión de Unity: **6000.0.58f2**, tomada de `ProjectSettings/ProjectVersion.txt`
+- Plataforma: Android
+- Formato: **APK** (no AAB)
+- Arquitectura y backend: **ARM64 + IL2CPP**
+- Application ID: `com.fanproject.aliengenesis`
+- SDK mínimo: Android API 26
 
-Genera un **APK ARM64**, no un Android App Bundle. El archivo esperado es:
+La carpeta del proyecto dentro del repositorio conserva su nombre histórico `BellwoodBetaUnity`; el contenido que se compila es el de la rama **GALVAN** indicada arriba.
 
-`BellwoodBetaUnity/Builds/Android/GalvanRebuild.apk`
+## Configuración única en Unity Dashboard
 
-GitHub Actions lo publica como artefacto `GALVAN-Android-APK` durante 14 días.
+1. Abre Unity Dashboard y selecciona el proyecto de Unity al que quieres asociar GALVAN.
+2. En **Development → Build Automation → Settings → Source control**, conecta GitHub y selecciona el repositorio anterior. El repositorio es público.
+3. En **Development → Build Automation → Configurations**, crea un target Android con estos valores:
 
-## Requisito que falta
+| Campo | Valor |
+|---|---|
+| Target name | `GALVAN Android APK` |
+| Repository | `emmanuelnajarro95-design/bellwood-gameplay-beta` |
+| Branch | `galvan-unity-rebuild` |
+| Project subfolder path | `BellwoodBetaUnity` |
+| Unity version | `6000.0.58f2` (o Auto detect) |
+| Platform | Android |
+| Output | APK; desactiva AAB |
+| Auto-build | Desactivado; la compilación será manual |
 
-GameCI necesita una licencia Unity válida para ejecutar el Editor en el runner. Para una licencia Personal, su guía oficial pide guardar estos valores como secretos del repositorio:
+4. En **Advanced settings → Pre-Export Method**, escribe exactamente:
 
-- `UNITY_LICENSE`: contenido del archivo de licencia `.ulf`.
-- `UNITY_EMAIL`: correo de la cuenta Unity.
-- `UNITY_PASSWORD`: contraseña de esa cuenta.
+```
+AlienGenesis.EditorTools.GalvanUnityCloudBuild.PreExport
+```
 
-Añádelos únicamente desde GitHub **Settings → Secrets and variables → Actions**. Nunca los pegues en el chat ni los subas como archivos al repositorio. La guía oficial de GameCI describe la activación y los secretos: https://game.ci/docs/github/activation/
+5. Deja la selección de escenas del target usando los Build Settings del proyecto. El método anterior genera y habilita `Assets/Scenes/Title.unity` y `Assets/Scenes/Game.unity`.
+6. Para pruebas, usa una credencial de depuración generada por Unity. No uses una clave de publicación para una prueba y no compartas contraseñas ni archivos de firma en el repositorio.
+7. Guarda el target. Después de esa configuración inicial, las siguientes compilaciones se lanzan desde **Build Automation → Build** en el target `GALVAN Android APK`; el APK terminado aparece en Build History / Artifacts.
 
-Cuando los tres secretos estén guardados:
+## Enganche de compilación incluido en la rama
 
-1. Abre la pestaña **Actions** del repositorio.
-2. Elige **GALVAN Android APK**.
-3. Pulsa **Run workflow** y selecciona la rama `galvan-unity-rebuild`.
-4. Si el trabajo termina en verde, descarga `GALVAN-Android-APK` desde los artefactos de esa ejecución.
+Archivo: `BellwoodBetaUnity/Assets/Ben10/Editor/GalvanUnityCloudBuild.cs`
 
-## Alternativa: Unity Build Automation
+El método Pre-Export:
+- comprueba los archivos esenciales del mapa, personajes, interfaz y audio;
+- genera materiales, datos y escenas mediante `Ben10Builder.BuildAll(false)`;
+- configura Android, IL2CPP, ARM64, identificador de aplicación y SDK mínimo;
+- comprueba que las escenas Title y Game estén habilitadas.
 
-Unity también permite conectar un repositorio GitHub a Unity Build Automation desde Unity Dashboard. Hay que configurar el origen y el objetivo Android desde la cuenta de Unity; esa conexión todavía no está configurada para este proyecto. Documentación oficial: https://docs.unity.com/en-us/build-automation/get-started-with-build-automation/connect-your-version-control-system
+**No llama a `BuildPipeline.BuildPlayer()`**: Unity Build Automation debe ejecutar la compilación real después del Pre-Export.
 
-## Estado honesto
+## Estado real
 
-Los intentos previos del workflow Unity terminaron en el paso de comprobación de licencia, antes de ejecutar el Editor. El workflow nuevo está configurado, pero todavía no se ha ejecutado en la rama `galvan-unity-rebuild`. No existe un APK generado ni probado hasta que una ejecución completa termine correctamente.
+El enganche específico para Unity Build Automation ya está añadido a la rama `galvan-unity-rebuild`. La conexión del repositorio y la creación del target dentro de Unity Dashboard todavía no están verificadas; tampoco hay un APK generado o probado. No marques el proyecto como listo hasta que el primer build de Unity Build Automation termine correctamente.
+
+Documentación oficial:
+- Conectar repositorio: https://docs.unity.com/en-us/build-automation/get-started-with-build-automation/connect-your-version-control-system
+- Configurar target: https://docs.unity.com/en-us/build-automation/basic-build-configuration/overview
+- Pre-Export Method: https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process
