@@ -45,7 +45,7 @@ AlienGenesis.EditorTools.GalvanUnityCloudBuild.PreExport
 
 ## Enganche de compilación incluido en la rama
 
-Archivo: `BellwoodBetaUnity/Assets/Ben10/Editor/GalvanUnityCloudBuild.cs`
+Archivo: `BellwoodBetaUnity/Assets/Editor/GalvanUnityCloudBuild.cs`
 
 El método Pre-Export:
 - comprueba los archivos esenciales del mapa, personajes, interfaz y audio;
