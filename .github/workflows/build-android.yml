@@ -1,4 +1,4 @@
-name: GALVAN Android APK
+name: Ben 10 Alien Genesis Android APK
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build GALVAN Android APK
+    name: Build Alien Genesis Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -31,7 +31,7 @@ jobs:
           [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
           if (( ${#missing[@]} > 0 )); then
             echo "::error title=Unity license required::Missing GitHub Actions secrets: ${missing[*]}"
-            echo "Add the Unity license and account values as repository Actions secrets. Never commit them to the repository."
+            echo "Add UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD as repository Actions secrets. Never commit these values."
             exit 1
           fi
 
@@ -39,9 +39,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: BellwoodBetaUnity/Library
-          key: Library-GALVAN-Android-${{ hashFiles('BellwoodBetaUnity/Assets/**', 'BellwoodBetaUnity/Packages/**', 'BellwoodBetaUnity/ProjectSettings/**') }}
+          key: Library-AlienGenesis-Android-${{ hashFiles('BellwoodBetaUnity/Assets/**', 'BellwoodBetaUnity/Packages/**', 'BellwoodBetaUnity/ProjectSettings/**') }}
           restore-keys: |
-            Library-GALVAN-Android-
+            Library-AlienGenesis-Android-
 
       - name: Build Android APK
         uses: game-ci/unity-builder@v4
@@ -54,7 +54,7 @@ jobs:
           unityVersion: 6000.0.58f2
           targetPlatform: Android
           androidExportType: androidPackage
-          buildMethod: BellwoodAndroidBuild.Build
+          buildMethod: AlienGenesis.EditorTools.AlienGenesisAndroidCIBuilder.BuildAndroid
           allowDirtyBuild: true
 
       - name: Verify APK
@@ -65,7 +65,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GALVAN-Android-APK
+          name: AlienGenesis-Android-APK
           path: BellwoodBetaUnity/Builds/Android/GalvanRebuild.apk
           if-no-files-found: error
           retention-days: 14
