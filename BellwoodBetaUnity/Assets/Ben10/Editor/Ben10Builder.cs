@@ -49,8 +49,11 @@ namespace AlienGenesis.EditorTools
         [MenuItem("Ben10/Construir TODO", priority = 0)]
         public static void BuildAllMenu() { BuildAll(true); }
 
+        static bool buildFailed;
+
         public static void BuildAll(bool interactive)
         {
+            buildFailed = false;
             try
             {
                 Step("Importando archivos...", 0.02f);
@@ -82,11 +85,9 @@ namespace AlienGenesis.EditorTools
             catch (Exception e)
             {
                 EditorUtility.ClearProgressBar();
+                buildFailed = true;
                 Debug.LogError("[Ben10] Error al construir: " + e);
-                if (interactive)
-                    EditorUtility.DisplayDialog("Ben 10: Alien Genesis", "Hubo un error: " + e.Message + "\nMira la consola para mas detalles.", "OK");
-                else
-                    throw;
+                if (interactive) EditorUtility.DisplayDialog("Ben 10: Alien Genesis", "Hubo un error: " + e.Message + "\nMira la consola para mas detalles.", "OK");
             }
         }
 
@@ -102,7 +103,13 @@ namespace AlienGenesis.EditorTools
                 var asset = UniversalRenderPipelineAsset.Create(rd);
                 AssetDatabase.CreateAsset(asset, "Assets/Ben10/Settings/Ben10_URP.asset");
                 GraphicsSettings.defaultRenderPipeline = asset;
-                for (int i = 0; i < QualitySettings.names.Length; i++) QualitySettings.SetRenderPipelineAssetAt(i, asset);
+                int prevLevel = QualitySettings.GetQualityLevel();
+                for (int i = 0; i < QualitySettings.names.Length; i++)
+                {
+                    QualitySettings.SetQualityLevel(i, false);
+                    QualitySettings.renderPipeline = asset;
+                }
+                QualitySettings.SetQualityLevel(prevLevel, false);
                 AssetDatabase.SaveAssets();
                 Debug.Log("[Ben10] Se creo y activo un asset de URP en Assets/Ben10/Settings.");
             }
@@ -431,6 +438,60 @@ namespace AlienGenesis.EditorTools
             Debug.Log("[Ben10] Android configurado. Usa File > Build Profiles / Build Settings > Build.");
         }
 
+
+
+        /// <summary>
+        /// Unity Build Automation (Cloud Build): en las opciones avanzadas del target pon
+        /// "Pre-export method name" = AlienGenesis.EditorTools.Ben10Builder.PreExport
+        /// Prepara el proyecto (materiales, URP, agua, escenas) justo antes de exportar el APK.
+        /// </summary>
+        public static void PreExport()
+        {
+            BuildAll(false);
+            if (buildFailed || !File.Exists(TitleScene) || !File.Exists(GameScene))
+                throw new Exception("[Ben10] No se pudo preparar el proyecto (mira los errores de arriba).");
+            ConfigureAndroid();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ben10] PreExport listo: escenas Title y Game en Build Settings.");
+        }
+
+        /// <summary>
+        /// Compilacion automatica (GitHub Actions / linea de comandos):
+        /// Unity -batchmode -executeMethod AlienGenesis.EditorTools.Ben10Builder.BuildAndroidCI -customBuildPath build/Android
+        /// </summary>
+        public static void BuildAndroidCI()
+        {
+            try
+            {
+                BuildAll(false);
+                if (buildFailed || !File.Exists(TitleScene) || !File.Exists(GameScene))
+                    throw new Exception("No se pudo preparar el proyecto (revisa los errores de arriba).");
+                ConfigureAndroid();
+                string path = "build/Android/Ben10AlienGenesis.apk";
+                string[] args = Environment.GetCommandLineArgs();
+                for (int i = 0; i < args.Length - 1; i++)
+                    if (args[i] == "-customBuildPath") path = args[i + 1];
+                if (string.IsNullOrEmpty(Path.GetExtension(path))) path = Path.Combine(path, "Ben10AlienGenesis.apk");
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                EditorUserBuildSettings.buildAppBundle = false;
+                var opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { TitleScene, GameScene },
+                    locationPathName = path,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+                var report = BuildPipeline.BuildPlayer(opts);
+                Debug.Log("[Ben10] Resultado de la compilacion: " + report.summary.result + " -> " + path);
+                if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[Ben10] BuildAndroidCI fallo: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         [MenuItem("Ben10/Abrir escena Titulo", priority = 10)]
         public static void OpenTitle() { EditorSceneManager.OpenScene(TitleScene); }
 
@@ -438,3 +499,4 @@ namespace AlienGenesis.EditorTools
         public static void OpenGame() { EditorSceneManager.OpenScene(GameScene); }
     }
 }
+
