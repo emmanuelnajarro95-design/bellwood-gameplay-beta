@@ -83,7 +83,10 @@ namespace AlienGenesis.EditorTools
             {
                 EditorUtility.ClearProgressBar();
                 Debug.LogError("[Ben10] Error al construir: " + e);
-                if (interactive) EditorUtility.DisplayDialog("Ben 10: Alien Genesis", "Hubo un error: " + e.Message + "\nMira la consola para mas detalles.", "OK");
+                if (interactive)
+                    EditorUtility.DisplayDialog("Ben 10: Alien Genesis", "Hubo un error: " + e.Message + "\nMira la consola para mas detalles.", "OK");
+                else
+                    throw;
             }
         }
 
