@@ -1,0 +1,562 @@
+[
+ {
+  "name": "g_001",
+  "texture": "g_001.png",
+  "alpha": false
+ },
+ {
+  "name": "g_002",
+  "texture": "g_002.png",
+  "alpha": false
+ },
+ {
+  "name": "g_003",
+  "texture": "g_003.png",
+  "alpha": false
+ },
+ {
+  "name": "g_004",
+  "texture": "g_004.png",
+  "alpha": false
+ },
+ {
+  "name": "g_005",
+  "texture": "g_005.png",
+  "alpha": false
+ },
+ {
+  "name": "g_006",
+  "texture": "g_006.png",
+  "alpha": false
+ },
+ {
+  "name": "g_007",
+  "texture": "g_007.png",
+  "alpha": false
+ },
+ {
+  "name": "g_008",
+  "texture": "g_008.png",
+  "alpha": false
+ },
+ {
+  "name": "g_009",
+  "texture": "g_009.png",
+  "alpha": false
+ },
+ {
+  "name": "g_010",
+  "texture": "g_010.png",
+  "alpha": false
+ },
+ {
+  "name": "g_011",
+  "texture": "g_011.png",
+  "alpha": false
+ },
+ {
+  "name": "g_012",
+  "texture": "g_012.png",
+  "alpha": false
+ },
+ {
+  "name": "g_013",
+  "texture": "g_013.png",
+  "alpha": false
+ },
+ {
+  "name": "g_014",
+  "texture": "g_014.png",
+  "alpha": false
+ },
+ {
+  "name": "g_015",
+  "texture": "g_015.png",
+  "alpha": false
+ },
+ {
+  "name": "g_016",
+  "texture": "g_016.png",
+  "alpha": false
+ },
+ {
+  "name": "g_017",
+  "texture": "g_017.png",
+  "alpha": false
+ },
+ {
+  "name": "g_018",
+  "texture": "g_018.png",
+  "alpha": false
+ },
+ {
+  "name": "g_019",
+  "texture": "g_019.png",
+  "alpha": false
+ },
+ {
+  "name": "g_020",
+  "texture": "g_020.png",
+  "alpha": false
+ },
+ {
+  "name": "g_021",
+  "texture": "g_021.png",
+  "alpha": false
+ },
+ {
+  "name": "g_022",
+  "texture": "g_022.png",
+  "alpha": false
+ },
+ {
+  "name": "g_023",
+  "texture": "g_023.png",
+  "alpha": false
+ },
+ {
+  "name": "g_024",
+  "texture": "g_024.png",
+  "alpha": false
+ },
+ {
+  "name": "g_025",
+  "texture": "g_025.png",
+  "alpha": false
+ },
+ {
+  "name": "g_026",
+  "texture": "g_026.png",
+  "alpha": false
+ },
+ {
+  "name": "g_027",
+  "texture": "g_027.png",
+  "alpha": false
+ },
+ {
+  "name": "g_028",
+  "texture": "g_028.png",
+  "alpha": false
+ },
+ {
+  "name": "g_029",
+  "texture": "g_029.png",
+  "alpha": false
+ },
+ {
+  "name": "g_030",
+  "texture": "g_030.png",
+  "alpha": false
+ },
+ {
+  "name": "g_031",
+  "texture": "g_031.png",
+  "alpha": false
+ },
+ {
+  "name": "g_032",
+  "texture": "g_032.png",
+  "alpha": false
+ },
+ {
+  "name": "g_033",
+  "texture": "g_033.png",
+  "alpha": false
+ },
+ {
+  "name": "g_034",
+  "texture": "g_034.png",
+  "alpha": false
+ },
+ {
+  "name": "g_035",
+  "texture": "g_035.png",
+  "alpha": false
+ },
+ {
+  "name": "g_036",
+  "texture": "g_036.png",
+  "alpha": false
+ },
+ {
+  "name": "g_037",
+  "texture": "g_037.png",
+  "alpha": false
+ },
+ {
+  "name": "g_038",
+  "texture": "g_038.png",
+  "alpha": false
+ },
+ {
+  "name": "g_039",
+  "texture": "g_039.png",
+  "alpha": false
+ },
+ {
+  "name": "g_040",
+  "texture": "g_040.png",
+  "alpha": false
+ },
+ {
+  "name": "g_041",
+  "texture": "g_041.png",
+  "alpha": false
+ },
+ {
+  "name": "g_042",
+  "texture": "g_042.png",
+  "alpha": false
+ },
+ {
+  "name": "g_043",
+  "texture": "g_043.png",
+  "alpha": false
+ },
+ {
+  "name": "g_044",
+  "texture": "g_044.png",
+  "alpha": false
+ },
+ {
+  "name": "g_045",
+  "texture": "g_045.png",
+  "alpha": false
+ },
+ {
+  "name": "g_046",
+  "texture": "g_046.png",
+  "alpha": false
+ },
+ {
+  "name": "g_047",
+  "texture": "g_047.png",
+  "alpha": false
+ },
+ {
+  "name": "g_048",
+  "texture": "g_048.png",
+  "alpha": false
+ },
+ {
+  "name": "g_049",
+  "texture": "g_049.png",
+  "alpha": false
+ },
+ {
+  "name": "g_050",
+  "texture": "g_050.png",
+  "alpha": false
+ },
+ {
+  "name": "g_051",
+  "texture": "g_051.png",
+  "alpha": false
+ },
+ {
+  "name": "g_052",
+  "texture": "g_052.png",
+  "alpha": false
+ },
+ {
+  "name": "g_053",
+  "texture": "g_053.png",
+  "alpha": false
+ },
+ {
+  "name": "g_054",
+  "texture": "g_054.png",
+  "alpha": false
+ },
+ {
+  "name": "g_055",
+  "texture": "g_055.png",
+  "alpha": false
+ },
+ {
+  "name": "g_056",
+  "texture": "g_056.png",
+  "alpha": false
+ },
+ {
+  "name": "g_057",
+  "texture": "g_057.png",
+  "alpha": false
+ },
+ {
+  "name": "g_058",
+  "texture": "g_058.png",
+  "alpha": false
+ },
+ {
+  "name": "g_059",
+  "texture": "g_059.png",
+  "alpha": false
+ },
+ {
+  "name": "g_060",
+  "texture": "g_060.png",
+  "alpha": false
+ },
+ {
+  "name": "g_061",
+  "texture": "g_061.png",
+  "alpha": false
+ },
+ {
+  "name": "g_062",
+  "texture": "g_062.png",
+  "alpha": false
+ },
+ {
+  "name": "g_063",
+  "texture": "g_063.png",
+  "alpha": false
+ },
+ {
+  "name": "g_064",
+  "texture": "g_064.png",
+  "alpha": false
+ },
+ {
+  "name": "g_065",
+  "texture": "g_065.png",
+  "alpha": false
+ },
+ {
+  "name": "g_066",
+  "texture": "g_066.png",
+  "alpha": false
+ },
+ {
+  "name": "g_067",
+  "texture": "g_067.png",
+  "alpha": false
+ },
+ {
+  "name": "g_068",
+  "texture": "g_068.png",
+  "alpha": false
+ },
+ {
+  "name": "g_069",
+  "texture": "g_069.png",
+  "alpha": false
+ },
+ {
+  "name": "g_070",
+  "texture": "g_070.png",
+  "alpha": false
+ },
+ {
+  "name": "g_071",
+  "texture": "g_071.png",
+  "alpha": false
+ },
+ {
+  "name": "g_072",
+  "texture": "g_072.png",
+  "alpha": false
+ },
+ {
+  "name": "g_073",
+  "texture": "g_073.png",
+  "alpha": false
+ },
+ {
+  "name": "g_074",
+  "texture": "g_074.png",
+  "alpha": false
+ },
+ {
+  "name": "g_075",
+  "texture": "g_075.png",
+  "alpha": false
+ },
+ {
+  "name": "g_076",
+  "texture": "g_076.png",
+  "alpha": false
+ },
+ {
+  "name": "g_077",
+  "texture": "g_077.png",
+  "alpha": false
+ },
+ {
+  "name": "g_078",
+  "texture": "g_078.png",
+  "alpha": false
+ },
+ {
+  "name": "g_079",
+  "texture": "g_079.png",
+  "alpha": false
+ },
+ {
+  "name": "g_080",
+  "texture": "g_080.png",
+  "alpha": false
+ },
+ {
+  "name": "g_081",
+  "texture": "g_081.png",
+  "alpha": false
+ },
+ {
+  "name": "g_082",
+  "texture": "g_082.png",
+  "alpha": false
+ },
+ {
+  "name": "g_083",
+  "texture": "g_083.png",
+  "alpha": false
+ },
+ {
+  "name": "g_084",
+  "texture": "g_084.png",
+  "alpha": false
+ },
+ {
+  "name": "g_085",
+  "texture": "g_085.png",
+  "alpha": false
+ },
+ {
+  "name": "g_086",
+  "texture": "g_086.png",
+  "alpha": false
+ },
+ {
+  "name": "g_087",
+  "texture": "g_087.png",
+  "alpha": false
+ },
+ {
+  "name": "g_088",
+  "texture": "g_088.png",
+  "alpha": false
+ },
+ {
+  "name": "g_089",
+  "texture": "g_089.png",
+  "alpha": false
+ },
+ {
+  "name": "g_090",
+  "texture": "g_090.png",
+  "alpha": false
+ },
+ {
+  "name": "g_091",
+  "texture": "g_091.png",
+  "alpha": false
+ },
+ {
+  "name": "g_092",
+  "texture": "g_092.png",
+  "alpha": false
+ },
+ {
+  "name": "g_093",
+  "texture": "g_093.png",
+  "alpha": false
+ },
+ {
+  "name": "g_094",
+  "texture": "g_094.png",
+  "alpha": false
+ },
+ {
+  "name": "g_095",
+  "texture": "g_095.png",
+  "alpha": false
+ },
+ {
+  "name": "g_096",
+  "texture": "g_096.png",
+  "alpha": false
+ },
+ {
+  "name": "g_097",
+  "texture": "g_097.png",
+  "alpha": false
+ },
+ {
+  "name": "g_098",
+  "texture": "g_098.png",
+  "alpha": false
+ },
+ {
+  "name": "g_099",
+  "texture": "g_099.png",
+  "alpha": false
+ },
+ {
+  "name": "u_1013_1012",
+  "texture": "u_1013_1012.png",
+  "alpha": false
+ },
+ {
+  "name": "u_1050_1049",
+  "texture": "u_1050_1049.png",
+  "alpha": false
+ },
+ {
+  "name": "u_1437_1436",
+  "texture": "u_1437_1436.png",
+  "alpha": false
+ },
+ {
+  "name": "u_366_366",
+  "texture": "u_366_366.png",
+  "alpha": false
+ },
+ {
+  "name": "u_563_563",
+  "texture": "u_563_563.png",
+  "alpha": false
+ },
+ {
+  "name": "u_698_698",
+  "texture": "u_698_698.png",
+  "alpha": false
+ },
+ {
+  "name": "u_71_71",
+  "texture": "u_71_71.png",
+  "alpha": false
+ },
+ {
+  "name": "u_93_93",
+  "texture": "u_93_93.png",
+  "alpha": false
+ },
+ {
+  "name": "leaf_0",
+  "texture": "leaf_0.png",
+  "alpha": true
+ },
+ {
+  "name": "leaf_1",
+  "texture": "leaf_1.png",
+  "alpha": true
+ },
+ {
+  "name": "leaf_2",
+  "texture": "leaf_2.png",
+  "alpha": true
+ },
+ {
+  "name": "leaf_3",
+  "texture": "leaf_3.png",
+  "alpha": true
+ },
+ {
+  "name": "leaf_4",
+  "texture": "leaf_4.png",
+  "alpha": true
+ }
+]

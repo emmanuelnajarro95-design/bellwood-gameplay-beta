@@ -1,0 +1,9 @@
+MAPA: "GtaLC_2001_FULL-MAP (3D/Model)" por Father Of The Poor (https://sketchfab.com/FatherOfThepPoor),
+licencia CC-BY-4.0. Obra modificada: convertida a trozos, texturas nuevas, nivel del mar. Ver MAPA_CC-BY-4.0.txt.
+AGUA: Water system by LazySakana - https://lazysakana.co.in (Assets/Water/Documentation/LICENSE.txt).
+CIELO Y CLIMA: Sky and Weather por Deritu, licencia MIT (Assets/SkyWeather/LICENSE.md).
+FUENTES: Anton y Fira Sans, licencia SIL OFL.
+Musica y sonidos: generados para este proyecto.
+Ben 10, Ben, Gwen, Kevin y el Omnitrix son de Cartoon Network / Warner Bros. Discovery. Los modelos de Ben y Gwen
+vienen de sus versiones de Fortnite (Epic Games). El mapa esta basado en una obra de Rockstar Games.
+Proyecto de fans para uso personal; no esta afiliado ni respaldado por sus propietarios.

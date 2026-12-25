@@ -1,0 +1,28 @@
+{
+  "name": "com.deritu.sky-weather",
+  "version": "2.0.1",
+  "displayName": "Sky & Weather",
+  "description": "Day-night cycle and dynamic weather for URP: a stylized skybox with sun, moon, stars and clouds, a directional light and ambient light that follow the time of day, fog, rain, snow, splashes, thunderstorms with lightning and thunder, and a global wind vector for shaders. Weather comes from deterministic per-biome Markov chains: with the UTC clock, every player sees the same sky without sending anything over the network. The core is plain C# and also runs on a .NET server. Includes an interactive in-editor tutorial (Tools > Sky and Weather > Interactive Tutorial).",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  },
+  "documentationUrl": "https://github.com/deritu-kutsut/Herramientas-para-Unity/blob/main/docs/SKY_WEATHER.md",
+  "changelogUrl": "https://github.com/deritu-kutsut/Herramientas-para-Unity/blob/main/Assets/SkyWeather/CHANGELOG.md",
+  "licensesUrl": "https://github.com/deritu-kutsut/Herramientas-para-Unity/blob/main/LICENSE",
+  "keywords": ["weather", "sky", "skybox", "day-night", "rain", "snow", "storm", "wind", "deterministic", "urp"],
+  "author": {
+    "name": "Deritu",
+    "url": "https://github.com/deritu-kutsut"
+  },
+  "samples": [
+    {
+      "displayName": "World Forge Integration",
+      "description": "Raindrops make ripples on World Forge water (requires World Forge 2.0+).",
+      "path": "Samples~/WorldForgeIntegration"
+    }
+  ]
+}

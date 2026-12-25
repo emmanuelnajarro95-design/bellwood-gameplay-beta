@@ -1,0 +1,11 @@
+Model Information:
+* title:	GtaLC_2001_FULL-MAP (3D/Model)
+* source:	https://sketchfab.com/3d-models/gtalc-2001-full-map-3dmodel-6695e98d6d534d90a23993289ee4ecbf
+* author:	Father Of The Poor (https://sketchfab.com/FatherOfThepPoor)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "GtaLC_2001_FULL-MAP (3D/Model)" (https://sketchfab.com/3d-models/gtalc-2001-full-map-3dmodel-6695e98d6d534d90a23993289ee4ecbf) by Father Of The Poor (https://sketchfab.com/FatherOfThepPoor) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

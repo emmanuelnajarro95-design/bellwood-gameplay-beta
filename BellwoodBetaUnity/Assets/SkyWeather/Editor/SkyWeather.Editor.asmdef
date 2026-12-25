@@ -1,0 +1,19 @@
+{
+    "name": "SkyWeather.Editor",
+    "rootNamespace": "SkyWeather.Editor",
+    "references": [
+        "SkyWeather",
+        "SkyWeather.Logic"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
