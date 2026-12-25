@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -15,9 +16,51 @@ namespace AlienGenesis.EditorTools
     /// </summary>
     public static class AlienGenesisAndroidCIBuilder
     {
+        [Serializable] private sealed class MaterialEntry { public string texture; }
+
+        [Serializable] private sealed class MaterialEntries { public MaterialEntry[] items; }
+
+        private static void ValidateRequiredAssets()
+        {
+            string[] required =
+            {
+                "Assets/Ben10/Map/map_chunks.bytes",
+                "Assets/Ben10/Map/map_meta.json",
+                "Assets/Ben10/Map/materials.json",
+                "Assets/Resources/Ben10/Characters/ben_mesh.bytes",
+                "Assets/Resources/Ben10/Characters/ben_anims.bytes",
+                "Assets/Resources/Ben10/Characters/gwen_mesh.bytes",
+                "Assets/Resources/Ben10/Characters/gwen_anims.bytes",
+                "Assets/Resources/Ben10/UI/logo.png",
+                "Assets/Resources/Ben10/UI/glow.png",
+                "Assets/Resources/Ben10/Audio/music_title.wav",
+                "Assets/Resources/Ben10/Audio/music_game.wav"
+            };
+
+            foreach (string path in required)
+                if (!File.Exists(path))
+                    throw new BuildFailedException("Required project asset is missing: " + path);
+
+            string json = File.ReadAllText("Assets/Ben10/Map/materials.json");
+            MaterialEntry[] entries = JsonUtility.FromJson<MaterialEntries>("{\\"items\\":" + json + "}").items;
+            if (entries == null || entries.Length == 0)
+                throw new BuildFailedException("Map materials.json is empty or invalid.");
+
+            foreach (MaterialEntry entry in entries)
+            {
+                string texturePath = "Assets/Ben10/Map/Textures/" + entry.texture;
+                if (string.IsNullOrWhiteSpace(entry.texture) || !File.Exists(texturePath))
+                    throw new BuildFailedException("Map texture referenced by materials.json is missing: " + texturePath);
+            }
+
+            Debug.Log("[AlienGenesis CI] Asset validation passed: " + entries.Length +
+                      " map materials and their referenced textures are present.");
+        }
+
         public static void BuildAndroid()
         {
-            Debug.Log("[AlienGenesis CI] Preparing generated assets and scenes...");
+            Debug.Log("[AlienGenesis CI] Validating assets and preparing generated scenes...");
+            ValidateRequiredAssets();
             Ben10Builder.BuildAll(false);
 
             // BuildAll logs exceptions internally, so validate its expected outputs.
@@ -38,7 +81,8 @@ namespace AlienGenesis.EditorTools
             if (scenes.Length == 0)
                 throw new BuildFailedException("No enabled scenes were registered in Build Settings.");
 
-            const string outputPath = "Builds/Android/GalvanRebuild.apk";
+            string outputPath = Path.GetFullPath(Path.Combine(
+                Application.dataPath, "..", "Builds", "Android", "GalvanRebuild.apk"));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             var options = new BuildPlayerOptions
